@@ -6,8 +6,6 @@ A native **Splatoon 2** recompilation for Windows x64, using an NVN-on-Vulkan
 renderer. The v1.0 PC release targets your own **USA game v5.5.2** copy, with
 optional Octo Expansion support.
 
-<a href="https://recomplauncher.com"><img alt="Get it on RecompLauncher" src="https://recomplauncher.com/assets/press/launcher/badge-dark.svg" height="48"></a>
-
 ## Status
 
 See [status and known issues](docs/STATUS.md) for verified behavior, performance
