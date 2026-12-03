@@ -1,0 +1,442 @@
+{
+  "$schema": "https://recomplauncher.com/schema/recomplauncher.json",
+  "format": 1,
+  "name": "Splatoon 2 Recompiled (USA 5.5.2 development)",
+  "repo": "bangmcpe3321/sp2recomp",
+  "inputs": [
+    {
+      "id": "game",
+      "label": "Splatoon 2 USA v5.5.2 (.nup, extracted folder, or base XCI/NSP)",
+      "role": "game",
+      "formats": [
+        {
+          "type": "file",
+          "extensions": [
+            "nup"
+          ]
+        },
+        {
+          "type": "folder"
+        },
+        {
+          "type": "file",
+          "extensions": [
+            "xci",
+            "nsp"
+          ],
+          "requires": [
+            "prod",
+            "title"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "update",
+      "label": "USA v5.5.2 update (.nsp): required with base XCI/NSP; leave empty for NUP/folder",
+      "role": "update",
+      "formats": [
+        {
+          "type": "file",
+          "extensions": [
+            "nsp"
+          ],
+          "requires": [
+            "prod",
+            "title"
+          ]
+        }
+      ],
+      "optional": true
+    },
+    {
+      "id": "dlc1",
+      "label": "Octo Expansion (optional .nsp)",
+      "role": "dlc",
+      "optional": true,
+      "formats": [
+        {
+          "type": "file",
+          "extensions": [
+            "nsp"
+          ],
+          "requires": [
+            "prod",
+            "title"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dlc2",
+      "label": "Bonus Octo-themed Gear (optional .nsp)",
+      "role": "dlc",
+      "optional": true,
+      "formats": [
+        {
+          "type": "file",
+          "extensions": [
+            "nsp"
+          ],
+          "requires": [
+            "prod",
+            "title"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "prod",
+      "label": "Your Switch's prod.keys",
+      "role": "key",
+      "shared": "switch.prod-keys"
+    },
+    {
+      "id": "title",
+      "label": "Your Switch's title.keys",
+      "role": "key",
+      "shared": "switch.title-keys"
+    }
+  ],
+  "start": {
+    "program": [
+      "sp2recomp-RecompLauncher.exe"
+    ],
+    "args": [
+      "--play",
+      "--data={data}"
+    ]
+  },
+  "prepare": {
+    "program": [
+      "sp2recomp-RecompLauncher.exe"
+    ],
+    "args": [
+      "--prepare",
+      "--data={data}",
+      "--game={input:game}",
+      "--update={input:update}",
+      "--dlc1={input:dlc1}",
+      "--dlc2={input:dlc2}",
+      "--prod-keys={input:prod}",
+      "--title-keys={input:title}"
+    ],
+    "label": "Extract and verify your USA v5.5.2 game files",
+    "done": [
+      "{data}/ready.xml"
+    ],
+    "keeps_copy": true
+  },
+  "saves": [
+    "{data}/saves"
+  ],
+  "folders": {
+    "game": [
+      {
+        "path": "{data}/game"
+      }
+    ],
+    "saves": [
+      {
+        "path": "{data}/saves"
+      }
+    ],
+    "logs": [
+      {
+        "path": "{data}/logs"
+      }
+    ],
+    "cache": [
+      {
+        "path": "{data}/cache"
+      }
+    ]
+  },
+  "actions": [
+    {
+      "id": "logs",
+      "label": "Open logs",
+      "open": "logs"
+    },
+    {
+      "id": "saves",
+      "label": "Open saves",
+      "open": "saves"
+    },
+    {
+      "id": "clear-cache",
+      "label": "Clear generated caches",
+      "clear": "cache"
+    }
+  ],
+  "system": {
+    "windows": {
+      "version": "10",
+      "graphics": {
+        "vulkan": "1.3"
+      }
+    }
+  },
+  "exit_codes": {
+    "1": "Setup or startup failed. Check the log for the missing file or unsupported build.",
+    "3": "The RAM guard stopped the game: private memory exceeded 10 GiB, or less than 2 GiB of system RAM was free."
+  },
+  "settings": [
+    {
+      "id": "fullscreen",
+      "label": "Window mode",
+      "group": "Display",
+      "in": "args",
+      "help": "Launcher mode starts fullscreen in Big Picture.",
+      "choices": [
+        {
+          "label": "Launcher mode",
+          "args": []
+        },
+        {
+          "label": "Windowed",
+          "args": [
+            "--fullscreen=0"
+          ]
+        },
+        {
+          "label": "Fullscreen",
+          "args": [
+            "--fullscreen=1"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fixed-resolution",
+      "label": "Dynamic resolution",
+      "group": "Display",
+      "in": "args",
+      "help": "Off keeps the render resolution fixed.",
+      "choices": [
+        {
+          "label": "Off",
+          "args": [
+            "--fixed-resolution=1"
+          ]
+        },
+        {
+          "label": "On",
+          "args": [
+            "--fixed-resolution=0"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ultrawide",
+      "label": "Ultrawide",
+      "group": "Display",
+      "in": "args",
+      "help": "21:9 changes the aspect ratio and uses a 2580 by 1080 window.",
+      "choices": [
+        {
+          "label": "Off",
+          "args": [
+            "--ultrawide=0"
+          ]
+        },
+        {
+          "label": "21:9",
+          "args": [
+            "--ultrawide=1"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fps-overlay",
+      "label": "FPS and RAM overlay",
+      "group": "Display",
+      "in": "args",
+      "help": "Shows frame timing, shader progress, and RAM use.",
+      "choices": [
+        {
+          "label": "On",
+          "args": [
+            "--fps-overlay=1"
+          ]
+        },
+        {
+          "label": "Off",
+          "args": [
+            "--fps-overlay=0"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "switch-pro",
+      "label": "Switch Pro controller",
+      "group": "Controls",
+      "in": "args",
+      "help": "Enables native Switch Pro buttons and gyro.",
+      "choices": [
+        {
+          "label": "On",
+          "args": [
+            "--switch-pro=1"
+          ]
+        },
+        {
+          "label": "Off",
+          "args": [
+            "--switch-pro=0"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mouse-gyro",
+      "label": "Mouse aiming",
+      "group": "Controls",
+      "in": "args",
+      "help": "Uses the mouse for gyro aiming.",
+      "choices": [
+        {
+          "label": "Off",
+          "args": [
+            "--mouse-gyro=0"
+          ]
+        },
+        {
+          "label": "On",
+          "args": [
+            "--mouse-gyro=1"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "keyboard-mouse",
+      "label": "Keyboard and mouse bindings",
+      "group": "Controls",
+      "in": "controls",
+      "help": "Keyboard and mouse buttons; F1, F3 and F11 are reserved. Mouse-wheel bindings are unsupported.",
+      "bindings": {
+        "separator": "|",
+        "max": 4,
+        "actions": [
+          {
+            "label": "Move left",
+            "key": "LEFT"
+          },
+          {
+            "label": "Move right",
+            "key": "RIGHT"
+          },
+          {
+            "label": "Move forward / up",
+            "key": "UP"
+          },
+          {
+            "label": "Move backward / down",
+            "key": "DOWN"
+          },
+          {
+            "label": "Confirm / interact · A",
+            "key": "A"
+          },
+          {
+            "label": "Jump / back · B",
+            "key": "B"
+          },
+          {
+            "label": "Game menu · X",
+            "key": "X"
+          },
+          {
+            "label": "Reset camera · Y",
+            "key": "Y"
+          },
+          {
+            "label": "L button",
+            "key": "L"
+          },
+          {
+            "label": "Sub weapon · R",
+            "key": "R"
+          },
+          {
+            "label": "Squid / swim · ZL",
+            "key": "ZL"
+          },
+          {
+            "label": "Shoot · ZR",
+            "key": "ZR"
+          },
+          {
+            "label": "Plus (+)",
+            "key": "PLUS"
+          },
+          {
+            "label": "Minus (−)",
+            "key": "MINUS"
+          },
+          {
+            "label": "Left stick click",
+            "key": "STICK_L"
+          },
+          {
+            "label": "Special / right stick click",
+            "key": "STICK_R"
+          },
+          {
+            "label": "D-pad left",
+            "key": "DPAD_LEFT"
+          },
+          {
+            "label": "D-pad up",
+            "key": "DPAD_UP"
+          },
+          {
+            "label": "D-pad right",
+            "key": "DPAD_RIGHT"
+          },
+          {
+            "label": "D-pad down",
+            "key": "DPAD_DOWN"
+          }
+        ]
+      },
+      "defaults": {
+        "LEFT": "A|Left",
+        "RIGHT": "D|Right",
+        "UP": "W|Up",
+        "DOWN": "S|Down",
+        "A": "F",
+        "B": "Space",
+        "X": "J",
+        "Y": "K",
+        "L": "Q",
+        "R": "E",
+        "ZL": "Shift|Z",
+        "ZR": "Mouse Left|C",
+        "PLUS": "Return",
+        "MINUS": "Escape",
+        "STICK_L": "",
+        "STICK_R": "",
+        "DPAD_LEFT": "",
+        "DPAD_UP": "",
+        "DPAD_RIGHT": "",
+        "DPAD_DOWN": ""
+      }
+    }
+  ],
+  "config": [
+    {
+      "id": "controls",
+      "format": "json",
+      "file": [
+        {
+          "path": "{data}/controls.json"
+        }
+      ]
+    }
+  ]
+}

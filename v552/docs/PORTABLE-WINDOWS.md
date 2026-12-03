@@ -1,0 +1,104 @@
+# Splatoon 2 Recompiled v1.0 — Windows x64
+
+This PC release v1.0 requires USA game v5.5.2. It remains experimental. Gameplay still has performance and
+rendering limitations; a steady 60 FPS is not established.
+
+## Tested PC
+
+The development build has been tested on this PC. These are the test machine's
+specifications, not established minimum requirements or a guarantee of 60 FPS.
+
+| Component | Tested hardware / software |
+| --- | --- |
+| CPU | AMD Ryzen 5 5600H, 6 cores / 12 threads |
+| Dedicated GPU | NVIDIA GeForce RTX 3060 Laptop GPU, 6 GB VRAM |
+| Integrated GPU | AMD Radeon Graphics |
+| System RAM | 16 GiB installed (about 15.4 GiB usable) |
+| Operating system | Windows 10 IoT Enterprise LTSC, build 19044, x64 |
+| NVIDIA driver | 617.42 |
+
+Dynamic resolution and ultrawide default off. Gameplay performance varies by
+scene; a steady 60 FPS has not been established. Hardware queried on 2026-12-03.
+
+## RecompLauncher version compatibility
+
+The default manifest supports the published **0.90.0-beta.70** launcher. It uses
+that version's legacy Switch key declarations; beta.70 manages these as shared
+keys, while newer launcher source reads the same declarations as per-game files.
+Key prompts remain conditional: a NUP or merged folder needs none unless an
+encrypted DLC is selected. No keys are supplied or imported by this change.
+
+In **Add-ons**, select the USA v5.5.2 update when using an encrypted base XCI/NSP.
+Leave that row empty for a NUP or merged folder, which must already include the
+update. Beta.70 cannot conditionally show a non-key input, so this row is optional
+in its UI; the setup program still verifies the resulting game version.
+
+This compatibility manifest replaces the newer SDK-only declarations that caused
+"Key inputs must declare a supported shared key type." Reopen the game's page
+after updating the files. The original standalone launcher is unchanged.
+
+## Keyboard and mouse bindings
+
+Open **Game Settings** in RecompLauncher and scroll to **Controls**. Press a key
+chip to rebind an action, use **+** to add another key, or clear a chip to remove
+it. Up to four keyboard keys or mouse buttons can be assigned to each action.
+Clearing every chip unbinds the action. **Reset to Default** restores the defaults.
+F1, F3 and F11 remain reserved for mouse lock, overlay and fullscreen. Mouse-wheel
+bindings are not supported by this runtime.
+
+Bindings are saved in `recompdata/controls.json` and loaded on every start; they
+are translated into the runtime's `NX_BIND_*` settings. The separate
+`sp2recomp-RecompLauncher.exe` handles setup and Play. The original
+`sp2recomp-Launcher.exe` is kept intact with its own preferences.
+
+When no portable input file exists, setup migrates input mappings from this
+edition's `recompdata/launcher/settings.xml`, if present. It does not import the
+standalone launcher's AppData preferences. Missing actions in an existing JSON
+file use the defaults displayed in RecompLauncher. Invalid or reserved bindings
+report an error instead of silently resetting the player's file.
+
+## How to play with RecompLauncher
+
+1. Unzip this folder. In RecompLauncher's Developer tools, use **Add a build** and
+   select the folder containing `recomplauncher.json`.
+2. Choose your own USA Splatoon 2 copy: a `.nup` containing the v5.5.2 update, a
+   merged folder containing `exefs/main`, `exefs/sdk` and `romfs`, or your base
+   `.xci`/`.nsp` plus the v5.5.2 update `.nsp`.
+3. For encrypted archives, pick your console's `prod.keys` and `title.keys`.
+   A NUP or extracted folder needs no keys. Optional encrypted DLC needs keys
+   even when the game itself is a NUP. No keys or game content are supplied.
+4. Press **Set Up**, then **Play**. Optional DLC included in a NUP is imported too.
+
+Requires Windows 10 or newer, a Vulkan 1.3 capable driver, .NET Framework 4.8,
+and the x64 .NET 10 runtime for shader translation. Install those prerequisites
+yourself; the game does not download or install them. Leave at least 5 GiB of RAM
+free before starting. The existing guard stops the game above 10 GiB private
+commit or below 2 GiB free system RAM.
+
+Dynamic resolution and ultrawide start **off**. Change them in RecompLauncher's
+settings. Big Picture starts fullscreen unless Window mode overrides it.
+WASD moves, F confirms, Space jumps, Shift swims, and left mouse shoots.
+F1 locks the mouse, F3 toggles the overlay, and F11 toggles fullscreen.
+Switch Pro buttons, sticks and gyro are available through SDL3.
+
+Everything made by this integration stays in `recompdata`: saves in `saves`,
+logs in `logs`, caches in `cache`, and your retained extraction in `game`.
+After setup the original copy and keys are not needed to play or rebuild the
+module images. To change game/DLC selections, use **Set Up Again**.
+
+The separate `sp2recomp-RecompLauncher.exe` opens its own branded window without
+arguments. It keeps separate preferences under `recompdata/launcher` and does not
+replace or import settings from `sp2recomp-Launcher.exe`. Its builder is
+`tools/windows/build-recomplauncher.ps1`. Its **Import
+files** page can export base/update/DLC files with native hactool to a fresh
+folder. This export does not replace an installed game or create a full legacy
+installation. Existing standalone installations keep their original paths.
+
+Linux, Proton, Steam Deck and macOS are untested. This package contains only a
+Windows build. Do not treat it as a native Linux release.
+
+## Status and source
+
+See [status and known issues](https://github.com/bangmcpe3321/sp2recomp/blob/main/docs/STATUS.md),
+[release notes](https://github.com/bangmcpe3321/sp2recomp/blob/main/docs/releases/v1.0.md)
+and the [source repository](https://github.com/bangmcpe3321/sp2recomp).

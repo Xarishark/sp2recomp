@@ -1,0 +1,43 @@
+{
+  "release": "v1.0",
+  "date": "2026-12-03",
+  "game_version": "USA 5.5.2",
+  "platform": "Windows x64",
+  "asset": "sp2recomp-v1.0-Windows-x64.zip",
+  "asset_sha256": "31914f47407f9c23a5e9e2be263ba88f22a0fac5c2af12422ac7a9a18dd98ef0",
+  "asset_size_bytes": 184814838,
+  "archive_files": 37,
+  "launcher_product_version": "1.0",
+  "launcher_file_version": "1.0.0.0",
+  "launcher_sha256": "bb7d876eccf221781c9c1510c2a4277782e6c06b5c9e055f39489b985b283cce",
+  "game_sha256": "385efc127c6e651af36ce8c4c2e558f5898bd779b7a2a5c0856cefb628923bb5",
+  "manifest_sha256": "32dd8c41757a3daa62a152cf4264e8a9c7991caa5114795c0f16f896eaac832f",
+  "checks": {
+    "published_beta70_schema": "PASS",
+    "current_schema": "PASS",
+    "portable_input_checks": 59,
+    "actual_fixture_child_environment": "PASS",
+    "synthetic_nup_setup": "PASS",
+    "retained_data_rebuild": "PASS",
+    "invalid_input_recovery": "PASS",
+    "source_python_syntax": "PASS",
+    "source_input_path_configuration": "PASS",
+    "zip_crc_and_file_hashes": "PASS",
+    "no_player_data_in_zip": "PASS"
+  },
+  "defaults": {
+    "dynamic_resolution": "OFF",
+    "ultrawide": "OFF",
+    "private_memory_guard_gib": 10,
+    "minimum_free_system_memory_gib": 2
+  },
+  "not_retested": [
+    "live gameplay",
+    "interactive input rebinding in the launcher UI",
+    "full encrypted base/update/DLC import",
+    "full native game recompilation",
+    "Linux/Proton/Steam Deck/macOS",
+    "online and multiplayer"
+  ],
+  "game_launched_during_release_preparation": false
+}

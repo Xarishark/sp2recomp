@@ -54,3 +54,13 @@ port/build/
 *.dmp
 *.spv
 diagnostics/
+
+# Current USA v5.5.2 development outputs and player data
+v552/gen/
+v552/obj-win/
+v552/logs/
+v552/private/
+v552/recompdata/
+v552/.venv/
+*.nup
+*.so
