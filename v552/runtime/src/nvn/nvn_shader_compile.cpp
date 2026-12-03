@@ -4,9 +4,11 @@
 #include "recomp_paths.h"
 
 #include <array>
+#include <algorithm>
 #include <chrono>
 #include <cstdio>
 #include <cstring>
+#include <cstdlib>
 #include <filesystem>
 #include <fstream>
 #include <stdexcept>
@@ -50,13 +52,13 @@ std::string read(const fs::path& p, size_t limit = 64u << 20) {
     if (!f || !f.read(out.data(), std::streamsize(out.size()))) throw std::runtime_error("cannot read compiler file");
     return out;
 }
-void write(const fs::path& p, const void* bytes, size_t size) {
+void write(const fs::path& p, const void* bytes, size_t size, bool durable = true) {
 #ifdef _WIN32
     HANDLE f = CreateFileW(p.c_str(), GENERIC_WRITE, 0, nullptr, CREATE_NEW, FILE_ATTRIBUTE_NORMAL, nullptr);
     if (f == INVALID_HANDLE_VALUE) throw std::runtime_error("shader input already exists or cannot be created");
     DWORD written = 0;
     const bool ok = size <= MAXDWORD && WriteFile(f, bytes, DWORD(size), &written, nullptr) && written == size &&
-                    FlushFileBuffers(f);
+                    (!durable || FlushFileBuffers(f));
     const bool closed = CloseHandle(f);
     if (!ok || !closed) throw std::runtime_error("cannot finish shader input");
 #else
@@ -145,6 +147,10 @@ std::wstring quote(const std::wstring& arg) {
     out.append(slashes * 2, L'\\');
     return out + L'"';
 }
+struct CompilerExit : std::runtime_error {
+    DWORD code;
+    CompilerExit(DWORD value,const fs::path& log):std::runtime_error("compiler/validator failed; see "+utf8(log)),code(value){}
+};
 void process(const fs::path& exe, const std::vector<std::wstring>& args,
              const fs::path& log, std::stop_token stop) {
     plain(exe);
@@ -201,14 +207,18 @@ void process(const fs::path& exe, const std::vector<std::wstring>& args,
     }
     if (wait != WAIT_OBJECT_0 || stop.stop_requested()) throw std::runtime_error("shader compiler wait cancelled or failed");
     DWORD code = 1;
-    if (!GetExitCodeProcess(child.h, &code) || code != 0)
-        throw std::runtime_error("compiler/validator failed; see " + utf8(log));
+    if (!GetExitCodeProcess(child.h, &code))throw std::runtime_error("cannot read compiler exit status");
+    if(code!=0)throw CompilerExit(code,log);
 }
 #endif
 }
 
 bool capture_shader_compile(const uint8_t* code, const uint8_t* control,
                             ShaderCompileJob& job, std::string& error) {
+    return capture_shader_compile(code, control, job, error, true);
+}
+bool capture_shader_compile(const uint8_t* code, const uint8_t* control,
+                            ShaderCompileJob& job, std::string& error, bool durable) {
     try {
         if (!code || !control) throw std::runtime_error("null shader input");
         auto c = read_control(control);
@@ -228,8 +238,8 @@ bool capture_shader_compile(const uint8_t* code, const uint8_t* control,
         }
         if (run.empty()) throw std::runtime_error("cannot create exclusive shader job");
         fs::create_directory(run / "input");
-        write(run / "input" / ("code_" + job.hash + ".bin"), code, c.code_size);
-        write(run / "input" / ("ctrl_" + job.hash + ".bin"), control, 0x880);
+        write(run / "input" / ("code_" + job.hash + ".bin"), code, c.code_size, durable);
+        write(run / "input" / ("ctrl_" + job.hash + ".bin"), control, 0x880, durable);
         job.directory = utf8(run);
         return true;
     } catch (const std::exception& e) { error = e.what(); return false; }
@@ -257,10 +267,58 @@ bool shader_compiler_available(std::string& error) {
     } catch (const std::exception& e) { error = e.what(); return false; }
 }
 
+namespace {
+// Manual only: validate cached SPIR-V with the shipped validator. Preserve bad
+// entries in an exclusive quarantine, then let the existing asset precompiler
+// regenerate the missing stages. No saves or game assets are moved or deleted.
+struct CacheRepair {
+    bool enabled=false;
+    fs::path run;
+    CacheRepair() {
+        const char* setting=std::getenv("NX_SHADER_VERIFY");
+        enabled=setting&&std::strcmp(setting,"1")==0;
+        if(!enabled)return;
+        auto parent=root()/"shader-repair";
+        plain(parent.parent_path());fs::create_directory(parent);plain(parent);
+        const auto stamp=std::chrono::steady_clock::now().time_since_epoch().count();
+        for(unsigned n=0;n<100;++n) {
+            auto next=parent/("verify-"+std::to_string(stamp)+"-"+std::to_string(n));
+            if(fs::create_directory(next)){run=next;break;}
+        }
+        if(run.empty())throw std::runtime_error("cannot create exclusive shader verification run");
+    }
+    bool validate(const fs::path& spv,const std::string& name,std::stop_token stop) {
+        if(!enabled)return true;
+#ifdef _WIN32
+        try {
+            process(plat::shader_tools_root()/"spirv-val.exe",{L"--target-env",L"vulkan1.2",spv.wstring()},run/(name+".log"),stop);
+            return true;
+        }catch(const CompilerExit& e){if(e.code==1)return false;throw;}
+#else
+        throw std::runtime_error("manual shader verification requires Windows");
+#endif
+    }
+    void preserve(const fs::path& entry,const std::string& name,std::stop_token stop) {
+        if(!enabled)return;
+        if(stop.stop_requested())throw std::runtime_error("shader verification cancelled");
+        if(!fs::exists(fs::symlink_status(entry)))return;
+        plain(entry);
+        fs::create_directory(run/"quarantine");plain(run/"quarantine");
+        fs::rename(entry,run/"quarantine"/name);
+        std::printf("Shader repair: preserved invalid cache entry %s for rebuilding.\n",name.c_str());std::fflush(stdout);
+    }
+};
+}
+
 std::unordered_set<std::string> compiled_shader_hashes(std::stop_token stop) {
+    return compiled_shader_hashes(stop, {});
+}
+std::unordered_set<std::string> compiled_shader_hashes(std::stop_token stop,
+    const std::function<void(uint64_t,uint64_t)>& progress) {
     std::unordered_set<std::string> found;
     const auto data = root(), spirv = data / "spirv";
     plain(data);
+    CacheRepair repair;
     if (!fs::exists(fs::symlink_status(spirv))) return found;
     plain(spirv);
     auto cached_size = [](const fs::path& path) {
@@ -276,15 +334,26 @@ std::unordered_set<std::string> compiled_shader_hashes(std::stop_token stop) {
     const auto runtime = spirv / "runtime";
     if (fs::exists(fs::symlink_status(runtime))) {
         plain(runtime);
+        uint64_t checked=0,total=0;
+        for(const auto& entry:fs::directory_iterator(runtime)) {
+            if(stop.stop_requested())return found;
+            if(valid_hash(entry.path().filename().string()))++total;
+        }
+        if(progress)progress(0,total);
         for (const auto& entry : fs::directory_iterator(runtime)) {
             if (stop.stop_requested()) return found;
             auto hash = entry.path().filename().string();
             if (!valid_hash(hash)) continue;
+            bool valid=false;
             try {
                 record(read(entry.path() / "results.tsv", 1u << 20), hash,
                        cached_size(entry.path() / (hash + ".spv")));
-                found.insert(hash);
+                valid=true;
             } catch (const std::exception&) { /* incomplete/invalid entries are not ready */ }
+            if(valid)valid=repair.validate(entry.path()/(hash+".spv"),"runtime-"+hash,stop);
+            if(valid)found.insert(hash);else repair.preserve(entry.path(),"runtime-"+hash,stop);
+            ++checked;
+            if(progress&&(checked%64==0||checked==total))progress(checked,total);
         }
     }
     const auto metadata = spirv / "results.tsv";
@@ -299,23 +368,29 @@ std::unordered_set<std::string> compiled_shader_hashes(std::stop_token stop) {
             const auto tab = line.find('\t');
             const auto hash = line.substr(0, tab);
             if (!valid_hash(hash) || tab == line.npos || found.contains(hash)) continue;
+            bool valid=false;
             try {
                 record(text.substr(0, first + 1) + line + '\n', hash, cached_size(spirv / (hash + ".spv")));
-                found.insert(hash);
+                valid=true;
             } catch (const std::exception&) { /* no valid matching stage/resources */ }
+            if(valid)valid=repair.validate(spirv/(hash+".spv"),"legacy-"+hash,stop);
+            if(valid)found.insert(hash);else repair.preserve(spirv/(hash+".spv"),"legacy-"+hash+".spv",stop);
         }
     }
     return found;
 }
 
-std::unique_ptr<ShaderInfo> compile_shader(const ShaderCompileJob& job,
-                                         std::stop_token stop, std::string& error) {
-    try {
-        if (stop.stop_requested()) throw std::runtime_error("shader build cancelled");
-        if (!valid_hash(job.hash)) throw std::runtime_error("invalid shader hash");
-        const fs::path data = root(), run = fs::u8path(job.directory), tools = plat::shader_tools_root();
-        if (run.parent_path() != data / "shader-compile") throw std::runtime_error("shader job outside capture directory");
-        plain(run);
+namespace {
+struct ShaderInput { std::string code, ctrl; ShaderControl control; };
+fs::path captured_run(const ShaderCompileJob& job) {
+    if (!valid_hash(job.hash)) throw std::runtime_error("invalid shader hash");
+    const auto data = root(), run = fs::u8path(job.directory);
+    if (run.parent_path() != data / "shader-compile") throw std::runtime_error("shader job outside capture directory");
+    plain(run);
+    return run;
+}
+ShaderInput load_input(const ShaderCompileJob& job) {
+    const auto run = captured_run(job);
         auto code = read(run / "input" / ("code_" + job.hash + ".bin"), 16u << 20);
         auto ctrl = read(run / "input" / ("ctrl_" + job.hash + ".bin"), 0x880);
         if (ctrl.size() != 0x880 || shader_hash(reinterpret_cast<const uint8_t*>(code.data()), uint32_t(code.size())) != job.hash)
@@ -324,16 +399,20 @@ std::unique_ptr<ShaderInfo> compile_shader(const ShaderCompileJob& job,
         if (!c.valid || c.code_size != code.size() || c.code_size < 4 || c.program_start > c.code_size - 4 ||
             uint64_t(c.const_offset) + c.const_size > c.code_size)
             throw std::runtime_error("changed shader control/bounds");
+    return {std::move(code), std::move(ctrl), c};
+}
 #ifdef _WIN32
-        const auto dotnet = dotnet_path();
-        plain(tools / "spirv_harness.dll");
-        process(dotnet, {(tools / "spirv_harness.dll").wstring(), L"--batch", (run / "input").wstring(),
-                        L"--out", (run / "output").wstring(), L"--jobs", L"1", L"--no-val"},
-                run / "translator.log", stop);
+std::unique_ptr<ShaderInfo> finish_shader(const ShaderCompileJob& job, const ShaderInput& input,
+                                        const fs::path& output, const fs::path& validator_log,
+                                        std::stop_token stop, std::string& error) {
+    const auto data = root(), tools = plat::shader_tools_root();
+    const auto& code = input.code;
+    const auto& ctrl = input.ctrl;
+    const auto& c = input.control;
         std::string bytes, resources;
-        if (!bundle(run / "output", job.hash, bytes, resources)) throw std::runtime_error("missing translated shader");
-        process(tools / "spirv-val.exe", {L"--target-env", L"vulkan1.2", (run / "output" / (job.hash + ".spv")).wstring()},
-                run / "validator.log", stop);
+        if (!bundle(output, job.hash, bytes, resources)) throw std::runtime_error("missing translated shader");
+        process(tools / "spirv-val.exe", {L"--target-env", L"vulkan1.2", (output / (job.hash + ".spv")).wstring()},
+                validator_log, stop);
         std::vector<uint32_t> words(bytes.size() / 4);
         std::memcpy(words.data(), bytes.data(), bytes.size());
         auto info = std::make_unique<ShaderInfo>();
@@ -360,16 +439,165 @@ std::unique_ptr<ShaderInfo> compile_shader(const ShaderCompileJob& job,
         // Same-volume directory rename publishes SPIR-V and metadata as one
         // unit. No legacy TSV rewrite, and no replacement of another writer.
         std::error_code ec;
-        fs::rename(run / "output", destination, ec);
+        fs::rename(output, destination, ec);
         if (ec) {
             std::string prior, prior_resources;
             if (!bundle(destination, job.hash, prior, prior_resources) || prior != bytes || prior_resources != resources)
                 throw std::runtime_error("concurrent runtime cache differs; existing entry preserved");
         }
         return info;
+}
+#endif
+// Extract exactly one row; a multi-stage TSV is never published as a per-stage bundle.
+std::string batch_record(const std::string& text, const std::string& hash) {
+    const auto end = text.find('\n');
+    if (end == text.npos) throw std::runtime_error("missing batch translator header");
+    auto header = text.substr(0, end);
+    if (!header.empty() && header.back() == '\r') header.pop_back();
+    const auto fields = columns(header);
+    const auto key = std::find(fields.begin(), fields.end(), "hash");
+    if (key == fields.end()) throw std::runtime_error("missing batch shader hash column");
+    const auto index = size_t(key - fields.begin());
+    std::string selected;
+    for (size_t at = end + 1; at < text.size();) {
+        const auto next = text.find('\n', at);
+        auto line = text.substr(at, next == text.npos ? next : next - at);
+        at = next == text.npos ? text.size() : next + 1;
+        if (!line.empty() && line.back() == '\r') line.pop_back();
+        if (line.empty()) continue;
+        auto row = columns(line);
+        if (row.size() != fields.size()) throw std::runtime_error("malformed batch translator row");
+        if (row[index] != hash) continue;
+        if (!selected.empty()) throw std::runtime_error("duplicate batch translator result");
+        selected = std::move(line);
+    }
+    if (selected.empty()) throw std::runtime_error("missing batch translator result");
+    return header + '\n' + selected + '\n';
+}
+void stage_input(const fs::path& source, const fs::path& destination) {
+    std::error_code ec;
+    fs::create_hard_link(source, destination, ec);
+    if (ec) fs::copy_file(source, destination); // non-link filesystems; never overwrite
+}
+} // namespace
+
+std::unique_ptr<ShaderInfo> compile_shader(const ShaderCompileJob& job,
+                                         std::stop_token stop, std::string& error) {
+    try {
+        if (stop.stop_requested()) throw std::runtime_error("shader build cancelled");
+        const auto input = load_input(job);
+#ifdef _WIN32
+        const auto run = fs::u8path(job.directory), tools = plat::shader_tools_root();
+        plain(tools / "spirv_harness.dll");
+        process(dotnet_path(), {(tools / "spirv_harness.dll").wstring(), L"--batch", (run / "input").wstring(),
+                        L"--out", (run / "output").wstring(), L"--jobs", L"1", L"--no-val"},
+                run / "translator.log", stop);
+        return finish_shader(job, input, run / "output", run / "validator.log", stop, error);
 #else
         throw std::runtime_error("automatic compiler is available in the Windows development build");
 #endif
     } catch (const std::exception& e) { error = e.what(); return nullptr; }
 }
+
+void compile_shader_batch(const std::vector<ShaderCompileJob>& jobs,
+                          std::stop_token stop, std::vector<std::string>& errors) {
+    errors.assign(jobs.size(), "shader batch not processed");
+    if (jobs.empty()) return;
+    if (jobs.size() > 32) { errors.assign(jobs.size(), "shader batch exceeds 32 stages"); return; }
+    std::vector<bool> succeeded(jobs.size(), false);
+    std::vector<bool> single_attempted(jobs.size(), false);
+    // Bound total translator input, including control records. Large stages
+    // retain the existing single-stage path and 1 GiB owned-child memory limit.
+    constexpr uintmax_t limit = 16u << 20;
+    std::vector<std::vector<size_t>> groups;
+    std::vector<size_t> group;
+    uintmax_t total = 0;
+    for (size_t i = 0; i < jobs.size(); ++i) {
+        try {
+            if (stop.stop_requested()) throw std::runtime_error("shader build cancelled");
+            const auto run = captured_run(jobs[i]);
+            const auto code_size = fs::file_size(run / "input" / ("code_" + jobs[i].hash + ".bin"));
+            const auto ctrl_size = fs::file_size(run / "input" / ("ctrl_" + jobs[i].hash + ".bin"));
+            if (code_size < 4 || code_size > (16u << 20) || ctrl_size != 0x880) throw std::runtime_error("invalid shader input size");
+            const auto size = code_size + ctrl_size;
+            if (!group.empty() && total + size > limit) { groups.push_back(std::move(group)); group.clear(); total = 0; }
+            group.push_back(i); total += size;
+            if (total >= limit) { groups.push_back(std::move(group)); group.clear(); total = 0; }
+        } catch (const std::exception& e) { errors[i] = e.what(); }
+    }
+    if (!group.empty()) groups.push_back(std::move(group));
+    for (const auto& indices : groups) {
+        if (stop.stop_requested()) break;
+        if (indices.size() == 1) {
+            const auto i = indices.front();
+            single_attempted[i] = true;
+            succeeded[i] = bool(compile_shader(jobs[i], stop, errors[i]));
+            if (succeeded[i]) errors[i].clear();
+            continue;
+        }
+#ifdef _WIN32
+        try {
+            const auto parent = root() / "shader-compile", tools = plat::shader_tools_root();
+            plain(parent);
+            fs::path run;
+            const auto stamp = std::chrono::steady_clock::now().time_since_epoch().count();
+            for (unsigned n = 0; n < 100; ++n) {
+                auto next = parent / ("batch-" + std::to_string(stamp) + "-" + std::to_string(n));
+                if (fs::create_directory(next)) { run = next; break; }
+            }
+            if (run.empty()) throw std::runtime_error("cannot create exclusive shader batch");
+            fs::create_directory(run / "input");fs::create_directory(run / "publish");
+            std::vector<size_t> staged;
+            std::vector<ShaderInput> staged_inputs;
+            for (auto i : indices) {
+                try {
+                    auto input = load_input(jobs[i]);
+                    // Captured inputs are immutable, closed files on the same
+                    // cache volume. Hard links avoid copying/flushing them again.
+                    const auto source = fs::u8path(jobs[i].directory) / "input";
+                    stage_input(source / ("code_" + jobs[i].hash + ".bin"), run / "input" / ("code_" + jobs[i].hash + ".bin"));
+                    stage_input(source / ("ctrl_" + jobs[i].hash + ".bin"), run / "input" / ("ctrl_" + jobs[i].hash + ".bin"));
+                    staged.push_back(i);
+                    staged_inputs.push_back(std::move(input));
+                } catch (const std::exception& e) { errors[i] = e.what(); }
+            }
+            if (staged.empty()) continue;
+            // A failed batch can still contain successful outputs. Validate and
+            // publish those, then retry only stages without a valid result.
+            try {
+                plain(tools / "spirv_harness.dll");
+                process(dotnet_path(), {(tools / "spirv_harness.dll").wstring(), L"--batch", (run / "input").wstring(),
+                        L"--out", (run / "output").wstring(), L"--jobs", L"1", L"--no-val"}, run / "translator.log", stop);
+            } catch (const std::exception& e) { for (auto i : staged) errors[i] = e.what(); }
+            if (stop.stop_requested()) break;
+            const auto metadata = read(run / "output" / "results.tsv", 32u << 20);
+            for (size_t at = 0; at < staged.size(); ++at) {
+                const auto i = staged[at];
+                try {
+                    if (stop.stop_requested()) break;
+                    const auto& input = staged_inputs[at];
+                    const auto output = run / "publish" / jobs[i].hash;
+                    fs::create_directory(output);
+                    const auto row = batch_record(metadata, jobs[i].hash);
+                    // Like the translator's own output, close before atomic
+                    // publication without a per-stage physical-disk flush.
+                    write(output / "results.tsv", row.data(), row.size(), false);
+                    fs::rename(run / "output" / (jobs[i].hash + ".spv"), output / (jobs[i].hash + ".spv"));
+                    succeeded[i] = bool(finish_shader(jobs[i], input, output,
+                        fs::u8path(jobs[i].directory) / "batch-validator.log", stop, errors[i]));
+                    if (succeeded[i]) errors[i].clear();
+                } catch (const std::exception& e) { errors[i] = e.what(); }
+            }
+        } catch (const std::exception& e) { for (auto i : indices) if (!succeeded[i]) errors[i] = e.what(); }
+#endif
+    }
+    for (size_t i = 0; i < jobs.size(); ++i) {
+        if (succeeded[i]) continue;
+        if (single_attempted[i]) continue;
+        if (stop.stop_requested()) { errors[i] = "shader build cancelled"; continue; }
+        // Fresh output/log names on this path keep batch failures from blocking retries.
+        succeeded[i] = bool(compile_shader(jobs[i], stop, errors[i]));
+        if (succeeded[i]) errors[i].clear();
+    }
 }
+} // namespace nx::nvn

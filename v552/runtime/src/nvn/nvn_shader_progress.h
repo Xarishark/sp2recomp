@@ -23,6 +23,16 @@ inline unsigned shader_worker_limit(const char* setting, unsigned cpus) {
     }
     return requested ? requested : automatic;
 }
+inline unsigned shader_batch_limit(const char* setting) {
+    if (!setting || !*setting) return 16;
+    unsigned size = 0;
+    for (const char* p = setting; *p; ++p) {
+        if (*p < '0' || *p > '9') return 16;
+        size = size * 10 + unsigned(*p - '0');
+        if (size > 32) return 16;
+    }
+    return size ? size : 16;
+}
 inline void format_shader_progress(wchar_t* out, size_t count, const ShaderCompileStats& s) {
     if (!count) return;
     std::swprintf(out, count, L"\nShaders: %u/%u compiling | %u queued\nBuilt: %llu | failed: %llu",

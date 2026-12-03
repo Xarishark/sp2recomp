@@ -1,0 +1,121 @@
+{
+  "version": "1.0.3",
+  "date": "2026-12-04",
+  "native_build": {
+    "baseline_sha256": "385efc127c6e651af36ce8c4c2e558f5898bd779b7a2a5c0856cefb628923bb5",
+    "candidate_sha256": "9ae85ba154d6947b839e989acac110d40c7c9fb0a6a63a4c72296e6e03c3be02",
+    "candidate_bytes": 512423936,
+    "recompiled_objects": [
+      "obj-win/runtime/src/nvn/nvn_shader_compile.o",
+      "obj-win/runtime/src/nvn/nvn_shader_warmup.o",
+      "obj-win/runtime/src/nvn/nvn_shader_warmup_ui.o"
+    ],
+    "original_objects_unchanged": true,
+    "link_objects": 741,
+    "gameplay_started": false
+  },
+  "helper_sha256": "d82493ade4f55ed6c9b277eda1b3493f97c00a50f3eeba817e9fb75eedb20e21",
+  "launch_window": {
+    "one_helper_window": true,
+    "visible_until_game_window": true,
+    "elapsed_time": true,
+    "cache_counts": true,
+    "cancel_during_compilation": "PASS: visible synthetic test and native stream test",
+    "cancel_during_game_start": "PASS: visible synthetic test",
+    "counter_progress_bar_preview": "PASS: observed 12345 / 29804, 41 percent and working Cancel"
+  },
+  "checks": {
+    "shader_startup": 37,
+    "portable_inputs": 59,
+    "ticket_import": 28,
+    "large_cache_checks": 81,
+    "native_scheduler_scenarios": 27,
+    "native_stream_mock_modes": [
+      "complete",
+      "partial",
+      "fatal",
+      "cancel"
+    ],
+    "native_single_shader_regression": "PASS",
+    "legacy_launcher_source_build": "PASS; existing standalone executable unchanged",
+    "archive_crc_and_all_file_hashes": "PASS"
+  },
+  "visible_fixtures": {
+    "complete": {
+      "mode": "complete",
+      "result": "PASS",
+      "exit": 0,
+      "order": [
+        "precompile",
+        "game"
+      ],
+      "gameplay_started": false,
+      "synthetic_game_window": true
+    },
+    "cancel": {
+      "mode": "cancel",
+      "result": "PASS",
+      "exit": 1,
+      "order": [
+        "precompile"
+      ],
+      "gameplay_started": false,
+      "synthetic_game_window": false
+    },
+    "cancel-start": {
+      "mode": "cancel-start",
+      "result": "PASS",
+      "exit": 1,
+      "order": [
+        "precompile",
+        "game"
+      ],
+      "gameplay_started": false,
+      "synthetic_game_window": false
+    }
+  },
+  "native_compiler_only": {
+    "runs": [
+      {
+        "mode": "complete",
+        "exit": 0,
+        "seconds": 4.453,
+        "streamed_progress": true
+      },
+      {
+        "mode": "cached",
+        "exit": 0,
+        "seconds": 0.235,
+        "streamed_progress": true
+      },
+      {
+        "mode": "cancel",
+        "exit": 3,
+        "seconds": 0.83,
+        "streamed_progress": true
+      }
+    ],
+    "gameplay_started": false
+  },
+  "cache_benchmark": {
+    "stages": 2048,
+    "baseline_seconds": 0.37082,
+    "optimized_seconds": 0.164696,
+    "cache_state": "warm synthetic filesystem cache",
+    "per_shader_header_read_retained": true,
+    "cold_hdd_timing_measured": false
+  },
+  "limits": [
+    "No actual gameplay launched",
+    "Full-game or cold HDD launch timing not measured",
+    "No gameplay FPS or memory-retention improvement claimed",
+    "Existing guards, DRS off and ultrawide off retained"
+  ],
+  "archive": {
+    "name": "sp2recomp-v1.0.3-Windows-x64.zip",
+    "sha256": "b86f2941e170e6532ea59c7bba7c7399b5d490bb39afac4d114b665f7dc36441",
+    "files": 38,
+    "player_data_included": false
+  },
+  "published": false
+}

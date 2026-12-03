@@ -31,6 +31,7 @@
 #include "pc_input_bindings.h"
 #include "mouse_gyro.h"
 #include "mouse_capture_lock.h" // PATCH-MOUSE-CAPTURE-LOCK
+#include "mouse_cursor_clip.h"
 #include "switch_pro_win.h"
 #include "timer_win.h"  // PATCH-TIMER-RESOLUTION
 
@@ -381,6 +382,7 @@ static void fps_overlay_create(HWND owner) {
 // while focused. NX_MOUSE_GYRO=0 retains the former right-stick mapping.
 std::atomic<bool> g_mouse_capture{false};
 MouseCaptureLock g_mouse_lock; // PATCH-MOUSE-CAPTURE-LOCK: window thread only
+MouseCursorClip g_mouse_clip;
 std::atomic<int32_t> g_mouse_dx{0}, g_mouse_dy{0};
 POINT g_mouse_last{};
 bool g_mouse_have_last = false;
@@ -454,6 +456,8 @@ static void mouse_recenter(HWND w) {
 }
 
 static void mouse_set_capture(bool on) {
+    if (on && !g_mouse_clip.update(g_window)) on = g_mouse_lock.release();
+    if (!on) g_mouse_clip.release();
     if (g_mouse_capture.exchange(on) == on) return;
     set_switch_pro_focus(!on && g_window && GetForegroundWindow()==g_window);
     g_mouse_dx=0; g_mouse_dy=0;
@@ -548,15 +552,27 @@ void read_pad(PadState& p) {
 static LRESULT CALLBACK wndproc(HWND h, UINT msg, WPARAM w, LPARAM l) {
     switch (msg) {
         case WM_CLOSE:
+            mouse_set_capture(g_mouse_lock.release());
             if (g_fps_window) ShowWindow(g_fps_window, SW_HIDE);
             nx::nvn::save_pipeline_cache_on_exit();
             log("window closed");
             ExitProcess(0);
         case WM_TIMER:
-            if (w == kFpsTimer) { fps_overlay_tick(); return 0; }
+            if (w == kFpsTimer) {
+                if (g_mouse_capture.load() && !g_mouse_clip.update(h))
+                    mouse_set_capture(g_mouse_lock.release());
+                fps_overlay_tick(); return 0;
+            }
             break;
         case WM_MOVE: case WM_SIZE: case WM_DPICHANGED:
+            if (g_mouse_capture.load()) {
+                if (!g_mouse_clip.update(h)) mouse_set_capture(g_mouse_lock.release());
+                else mouse_recenter(h);
+            }
             fps_overlay_position();
+            break;
+        case WM_ENTERSIZEMOVE: case WM_DESTROY:
+            mouse_set_capture(g_mouse_lock.release());
             break;
         case WM_KEYDOWN:
             if ((w == VK_OEM_4 || w == VK_OEM_6) && !(l & (LPARAM(1) << 30)) &&
@@ -597,6 +613,8 @@ static LRESULT CALLBACK wndproc(HWND h, UINT msg, WPARAM w, LPARAM l) {
             }
             break;
         case WM_MOUSEMOVE:
+            if (g_mouse_capture.load() && GetForegroundWindow() != h)
+                mouse_set_capture(g_mouse_lock.release());
             if (g_mouse_capture.load()) {
                 POINT c{};
                 GetCursorPos(&c);

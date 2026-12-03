@@ -2,8 +2,8 @@
   "source_scope": "Isolated USA game v5.5.2 runtime/recompiler/tools; excludes generated game code and private data",
   "runtime_baseline_commit": "64e43fff1967b78f226f7eb8190088585a5b9976",
   "compiler_baseline_commit": "9fde8992fb1c65de1a8cdf1ed5e895c3801c0adc",
-  "snapshot_date": "2026-12-03",
+  "snapshot_date": "2026-12-04",
   "license": "LICENSE-Wonder-MIT",
-  "release_game_sha256": "385efc127c6e651af36ce8c4c2e558f5898bd779b7a2a5c0856cefb628923bb5",
-  "notes": "Handwritten runtime and compiler sources imported from the development snapshot, including local fixes. Full game compilation was not repeated for release packaging."
+  "release_game_sha256": "477503c7fc5309fbe88adaf36f2372f1625f3be953ae8578ef862b57f42c783d",
+  "notes": "Handwritten runtime/compiler snapshot with local fixes. v1.0.3 links rebuilt nvn_shader_compile, nvn_shader_warmup, nvn_shader_warmup_ui and platform_win objects with 737 unchanged development objects; no full game regeneration."
 }

@@ -1,4 +1,4 @@
-# RecompLauncher integration — PC v1.0.2
+# RecompLauncher integration — PC v1.0.3
 
 This package targets **Windows x64 and USA game v5.5.2**. Its manifest follows
 the upstream [integration guide](https://github.com/elripalda/RecompLauncher/blob/main/docs/ADD-SUPPORT.md)
@@ -100,4 +100,42 @@ both module images passed verification and setup reached `Ready to play`.
 Live gameplay, non-Windows platforms and online behavior were not rerun.
 Existing gameplay limitations remain:
 see [current status](https://github.com/bangmcpe3321/sp2recomp/blob/main/docs/STATUS.md)
-and [release validation](https://github.com/bangmcpe3321/sp2recomp/blob/main/docs/releases/v1.0.2-validation.json).
+and [release validation](https://github.com/bangmcpe3321/sp2recomp/blob/main/docs/releases/v1.0.3-validation.json).
+
+Portable Play uses one progress window through cache indexing and game-window
+startup. The native compiler-only child streams `SP2_SHADER_PROGRESS` lines
+when `NX_SHADER_PREPARATION_PROGRESS=1`; a fresh per-launch cancellation file
+lets the helper stop its owned precompiler. These flags are removed before
+gameplay. Direct native preparation keeps its original dialog. Automation may
+set `SP2_LAUNCH_PROGRESS=0` to keep status logging without opening the helper UI.
+Status is written to `recompdata/logs/launch-progress.log`.
+
+## Normal Play and manual Verify / Repair
+
+Normal portable Play checks a small completion record and the saved index's
+file stamp, rather than opening every shader file. An existing completed index
+is adopted once after a bounded structure check. The renderer retains its
+validation when shaders are loaded. Shader compatibility has its own identity,
+generated from shader-related source files when building the launcher. Replacing
+the game executable for mouse/input changes does not invalidate shaders.
+Known setup/content, shader/compiler or index changes trigger preparation again;
+shader/compiler changes preserve the old cache under `cache/shader-history`
+before preparing and validating compatible outputs. Canceled or partial
+preparation is not marked complete. Direct edits to individual game assets are
+not detected by this quick path: run manual verification after those edits.
+
+For a full check, close the game and run **Verify Repair.cmd** in the installed
+folder. RecompLauncher also offers **Open Verify / Repair** under Game Settings;
+this opens the maintenance folder containing the same shortcut. The supported
+launcher action API opens folders rather than executing arbitrary commands.
+
+Manual verification runs the shipped SPIR-V validator over cached shaders,
+preserves invalid entries under `recompdata/cache/shader-repair`, and rebuilds
+missing or damaged stages discoverable in game/DLC assets. It never starts the
+game. Cancel stops owned compiler work. Saves and game inputs are not changed.
+`Prepare Shaders.cmd` remains available for an explicit asset/precompile pass.
+
+The helper CLI is `--verify-shaders --data=<portable-data-folder>`. Normal Play
+does not perform the full integrity scan. See the
+[manual verification record](https://github.com/bangmcpe3321/sp2recomp/blob/main/docs/releases/v1.0.3-manual-verify.json)
+for test scope. Cold HDD launch time and gameplay FPS have not been measured.

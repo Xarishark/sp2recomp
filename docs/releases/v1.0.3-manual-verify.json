@@ -1,0 +1,91 @@
+{
+  "version": "1.0.3",
+  "date": "2026-12-04",
+  "native_build": {
+    "baseline_sha256": "385efc127c6e651af36ce8c4c2e558f5898bd779b7a2a5c0856cefb628923bb5",
+    "candidate_sha256": "24f9cc2f747b855352c80e4c66a6ce2f466ff70a7961bdb71858a44efaa66b63",
+    "candidate_bytes": 512434176,
+    "recompiled_objects": [
+      "obj-win/runtime/src/nvn/nvn_shader_compile.o",
+      "obj-win/runtime/src/nvn/nvn_shader_warmup.o",
+      "obj-win/runtime/src/nvn/nvn_shader_warmup_ui.o"
+    ],
+    "original_objects_unchanged": true,
+    "link_objects": 741,
+    "gameplay_started": false
+  },
+  "checks": {
+    "shader_startup": 55,
+    "cache_integrity_and_quick_record": 87,
+    "portable_inputs": 59,
+    "ticket_import": 28,
+    "manifest_schema": "PASS",
+    "archive_crc_and_all_files": "PASS",
+    "launcher_folder_action": "PASS: observed the installed maintenance folder and Verify Repair.cmd in Explorer"
+  },
+  "normal_play": {
+    "full_cache_file_scan": false,
+    "small_completion_marker": true,
+    "existing_completed_index_adopted_once": true,
+    "known_install_compiler_index_changes_reprepare": true,
+    "partial_or_canceled_preparation_not_trusted": true,
+    "renderer_on_use_checks_retained": true,
+    "external_asset_edits_require_manual_verification": true
+  },
+  "manual_verify": {
+    "command": "--verify-shaders",
+    "root_shortcut": "Verify Repair.cmd",
+    "launcher_action": "Open Verify / Repair opens the maintenance folder",
+    "full_spirv_validator": true,
+    "quarantine_before_rebuild": true,
+    "gameplay_started": false,
+    "native_sample": {
+      "runs": [
+        {
+          "mode": "prepare",
+          "exit": 0,
+          "seconds": 4.284
+        },
+        {
+          "mode": "verify-valid",
+          "exit": 0,
+          "seconds": 6.858
+        },
+        {
+          "mode": "repair-invalid-body",
+          "exit": 0,
+          "seconds": 6.848
+        },
+        {
+          "mode": "repair-missing",
+          "exit": 0,
+          "seconds": 6.662
+        },
+        {
+          "mode": "verify-cancel",
+          "exit": 3,
+          "seconds": 0.618
+        }
+      ],
+      "validated_sample_stages": 282,
+      "invalid_body_detected": true,
+      "damaged_entries_preserved_in_quarantine": true,
+      "missing_stage_rebuilt": true,
+      "valid_entries_unchanged": true,
+      "gameplay_started": false
+    }
+  },
+  "archive": {
+    "name": "sp2recomp-v1.0.3-Windows-x64.zip",
+    "files": 41,
+    "sha256": "161fad22662404dd41f85547846c9f643ee566190c67340f3a57cf92cd6a45cc",
+    "player_data_included": false
+  },
+  "limits": [
+    "Synthetic quick-launch checks; live gameplay/FPS not tested",
+    "Full-game or cold HDD launch duration not measured",
+    "Existing standalone installation and saves are unchanged"
+  ],
+  "pushed": false,
+  "published": false
+}

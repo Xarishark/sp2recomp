@@ -84,27 +84,33 @@ ShaderWarmupProgress ShaderWarmup::progress() const {
 }
 void ShaderWarmup::worker() {
     const auto stop = stop_.get_token();
+    const unsigned limit = shader_batch_limit(std::getenv("NX_SHADER_BATCH_SIZE"));
     for (;;) {
-        ShaderCompileJob job;
+        std::vector<ShaderCompileJob> jobs;
         {
             std::unique_lock lock(mutex_);
-            changed_.wait(lock, stop, [&] { return !queue_.empty() || !progress_.scanning; });
+            changed_.wait(lock, stop, [&] { return queue_.size() >= limit || !progress_.scanning; });
             if (stop.stop_requested() || queue_.empty()) return;
-            job = std::move(queue_.front()); queue_.pop_front();
+            while (!queue_.empty() && jobs.size() < limit) {
+                jobs.push_back(std::move(queue_.front()));queue_.pop_front();
+            }
             ++progress_.active;
         }
         changed_.notify_all();
-        std::string error;
-        bool ok = false;
-        try { ok = bool(compile_shader(job, stop, error)); }
-        catch (const std::exception& e) { error = e.what(); }
+        std::vector<std::string> errors;
+        try { compile_shader_batch(jobs, stop, errors); }
+        catch (const std::exception& e) { errors.assign(jobs.size(), e.what()); }
+        if (errors.size() != jobs.size()) errors.assign(jobs.size(), "shader batch result count mismatch");
         {
             std::lock_guard lock(mutex_);
             --progress_.active;
-            if (ok) ++progress_.built;
-            else if (!stop.stop_requested()) { ++progress_.failed; progress_.status = job.hash + ": " + error; }
+            for (size_t i = 0; i < jobs.size(); ++i) {
+                if (errors[i].empty()) ++progress_.built;
+                else if (!stop.stop_requested()) { ++progress_.failed; progress_.status = jobs[i].hash + ": " + errors[i]; }
+            }
         }
-        if (!ok && !stop.stop_requested()) log("shader warmup: %s failed: %s", job.hash.c_str(), error.c_str());
+        for (size_t i = 0; i < jobs.size(); ++i)
+            if (!errors[i].empty() && !stop.stop_requested()) log("shader warmup: %s failed: %s", jobs[i].hash.c_str(), errors[i].c_str());
         changed_.notify_all();
     }
 }
@@ -116,7 +122,10 @@ void ShaderWarmup::scan() {
     plain(data);
     std::string error;
     if (!shader_compiler_available(error)) throw std::runtime_error("Shader compiler unavailable: " + error);
-    const auto ready = compiled_shader_hashes(stop);
+    const auto ready = compiled_shader_hashes(stop,[&](uint64_t checked,uint64_t total) {
+        std::lock_guard lock(mutex_);
+        progress_.status="Checking existing shader cache: "+std::to_string(checked)+" / "+std::to_string(total)+" entries";
+    });
     std::unordered_set<std::string> seen;
     std::vector<fs::path> roots{data / "extract" / "romfs"}, files;
     for (int32_t index : aoc::list(data)) roots.push_back(data / "aoc" / std::to_string(index) / "romfs");
@@ -159,7 +168,7 @@ void ShaderWarmup::scan() {
                 if (stop.stop_requested()) return;
                 ShaderCompileJob job;
                 std::string reason;
-                if (!capture_shader_compile(code.data(), control.data(), job, reason)) {
+                if (!capture_shader_compile(code.data(), control.data(), job, reason, false)) {
                     { std::lock_guard lock(mutex_); ++progress_.failed; progress_.status = reason; }
                     log("shader warmup: %s capture failed: %s", hash.c_str(), reason.c_str());
                     return;

@@ -150,9 +150,20 @@
       {
         "path": "{data}/cache"
       }
+    ],
+    "maintenance": [
+      {
+        "path": "{install}/maintenance"
+      }
     ]
   },
   "actions": [
+    {
+      "id": "shader-maintenance",
+      "label": "Open Verify / Repair",
+      "help": "Opens shader maintenance. Close the game, then run Verify Repair.cmd.",
+      "open": "maintenance"
+    },
     {
       "id": "logs",
       "label": "Open logs",

@@ -1,0 +1,321 @@
+{
+  "date": "2026-12-04",
+  "platform": "Windows x64",
+  "cpu": "AMD Ryzen 5 5600H, 6 cores / 12 threads",
+  "defaults": {
+    "startup_stages_per_batch": 16,
+    "max_configured_stages_per_batch": 32,
+    "max_batch_input_mib": 16,
+    "runtime_first_use_capture_and_compile": "unchanged"
+  },
+  "mixed_translation_benchmark": {
+    "cold_cache_runs": [
+      {
+        "stages": 192,
+        "built": 192,
+        "failed": 0,
+        "workers": 6,
+        "batch": 1,
+        "compiler_launches": 192,
+        "seconds": 13.6448,
+        "peak_tree_private_mib": 139.1,
+        "peak_tree_working_mib": 286.0,
+        "minimum_system_free_gib": 5.51
+      },
+      {
+        "stages": 192,
+        "built": 192,
+        "failed": 0,
+        "workers": 6,
+        "batch": 16,
+        "compiler_launches": 12,
+        "seconds": 3.90299,
+        "peak_tree_private_mib": 236.4,
+        "peak_tree_working_mib": 391.7,
+        "minimum_system_free_gib": 5.41
+      },
+      {
+        "stages": 192,
+        "built": 192,
+        "failed": 0,
+        "workers": 6,
+        "batch": 32,
+        "compiler_launches": 6,
+        "seconds": 3.72749,
+        "peak_tree_private_mib": 273.9,
+        "peak_tree_working_mib": 426.0,
+        "minimum_system_free_gib": 5.37
+      },
+      {
+        "stages": 192,
+        "built": 192,
+        "failed": 0,
+        "workers": 6,
+        "batch": 1,
+        "compiler_launches": 192,
+        "seconds": 13.6542,
+        "peak_tree_private_mib": 138.7,
+        "peak_tree_working_mib": 283.3,
+        "minimum_system_free_gib": 5.48
+      },
+      {
+        "stages": 192,
+        "built": 192,
+        "failed": 0,
+        "workers": 6,
+        "batch": 16,
+        "compiler_launches": 12,
+        "seconds": 4.43682,
+        "peak_tree_private_mib": 231.4,
+        "peak_tree_working_mib": 386.7,
+        "minimum_system_free_gib": 5.32
+      }
+    ],
+    "regressions": [
+      {
+        "stages": 8,
+        "built": 7,
+        "failed": 1,
+        "workers": 1,
+        "batch": 8,
+        "compiler_launches": 1,
+        "seconds": 1.22464,
+        "peak_tree_private_mib": 46.5,
+        "peak_tree_working_mib": 76.4,
+        "minimum_system_free_gib": 5.5
+      },
+      {
+        "stages": 8,
+        "built": 7,
+        "failed": 1,
+        "workers": 1,
+        "batch": 8,
+        "compiler_launches": 9,
+        "seconds": 2.88534,
+        "peak_tree_private_mib": 46.9,
+        "peak_tree_working_mib": 75.1,
+        "minimum_system_free_gib": 5.54
+      },
+      {
+        "stages": 8,
+        "built": 0,
+        "failed": 8,
+        "workers": 1,
+        "batch": 8,
+        "compiler_launches": 0,
+        "seconds": 0.0010269,
+        "peak_tree_private_mib": 5.6,
+        "peak_tree_working_mib": 8.0,
+        "minimum_system_free_gib": 5.56
+      },
+      {
+        "stages": 8,
+        "built": 8,
+        "failed": 0,
+        "workers": 1,
+        "batch": 8,
+        "compiler_launches": 3,
+        "seconds": 0.855544,
+        "peak_tree_private_mib": 47.1,
+        "peak_tree_working_mib": 75.8,
+        "minimum_system_free_gib": 5.52
+      }
+    ],
+    "spirv_and_resources_equivalent": true,
+    "batch16_speedup": 3.2733359632893313,
+    "gameplay_started": false
+  },
+  "native_compiler_only": {
+    "runs": [
+      {
+        "run": "baseline",
+        "seconds": 26.902321399998982,
+        "validated_stages": 282,
+        "sampled_tree_private_mib": 152.7,
+        "sampled_tree_working_mib": 206.6,
+        "minimum_system_free_gib": 2.82
+      },
+      {
+        "run": "batched",
+        "seconds": 4.920370300000286,
+        "validated_stages": 282,
+        "sampled_tree_private_mib": 211.8,
+        "sampled_tree_working_mib": 284.1,
+        "minimum_system_free_gib": 6.17
+      },
+      {
+        "run": "batched-cached",
+        "seconds": 0.5842742999993789,
+        "validated_stages": 282,
+        "sampled_tree_private_mib": 72.9,
+        "sampled_tree_working_mib": 14.9,
+        "minimum_system_free_gib": 6.38
+      }
+    ],
+    "identical_spirv_and_resources": true,
+    "full_mode_speedup": 5.467539993889773,
+    "gameplay_started": false,
+    "full_game_coverage": false
+  },
+  "native_regressions": {
+    "scheduler": [
+      {
+        "batch_size": 1,
+        "mode": "complete",
+        "result": "PASS"
+      },
+      {
+        "batch_size": 1,
+        "mode": "all-cached",
+        "result": "PASS"
+      },
+      {
+        "batch_size": 1,
+        "mode": "failure",
+        "result": "PASS"
+      },
+      {
+        "batch_size": 1,
+        "mode": "missing",
+        "result": "PASS"
+      },
+      {
+        "batch_size": 1,
+        "mode": "malformed",
+        "result": "PASS"
+      },
+      {
+        "batch_size": 1,
+        "mode": "traversal",
+        "result": "PASS"
+      },
+      {
+        "batch_size": 1,
+        "mode": "cancel",
+        "result": "PASS"
+      },
+      {
+        "batch_size": 1,
+        "mode": "destruction",
+        "result": "PASS"
+      },
+      {
+        "batch_size": 1,
+        "mode": "linked",
+        "result": "PASS"
+      },
+      {
+        "batch_size": 16,
+        "mode": "complete",
+        "result": "PASS"
+      },
+      {
+        "batch_size": 16,
+        "mode": "all-cached",
+        "result": "PASS"
+      },
+      {
+        "batch_size": 16,
+        "mode": "failure",
+        "result": "PASS"
+      },
+      {
+        "batch_size": 16,
+        "mode": "missing",
+        "result": "PASS"
+      },
+      {
+        "batch_size": 16,
+        "mode": "malformed",
+        "result": "PASS"
+      },
+      {
+        "batch_size": 16,
+        "mode": "traversal",
+        "result": "PASS"
+      },
+      {
+        "batch_size": 16,
+        "mode": "cancel",
+        "result": "PASS"
+      },
+      {
+        "batch_size": 16,
+        "mode": "destruction",
+        "result": "PASS"
+      },
+      {
+        "batch_size": 16,
+        "mode": "linked",
+        "result": "PASS"
+      },
+      {
+        "batch_size": 32,
+        "mode": "complete",
+        "result": "PASS"
+      },
+      {
+        "batch_size": 32,
+        "mode": "all-cached",
+        "result": "PASS"
+      },
+      {
+        "batch_size": 32,
+        "mode": "failure",
+        "result": "PASS"
+      },
+      {
+        "batch_size": 32,
+        "mode": "missing",
+        "result": "PASS"
+      },
+      {
+        "batch_size": 32,
+        "mode": "malformed",
+        "result": "PASS"
+      },
+      {
+        "batch_size": 32,
+        "mode": "traversal",
+        "result": "PASS"
+      },
+      {
+        "batch_size": 32,
+        "mode": "cancel",
+        "result": "PASS"
+      },
+      {
+        "batch_size": 32,
+        "mode": "destruction",
+        "result": "PASS"
+      },
+      {
+        "batch_size": 32,
+        "mode": "linked",
+        "result": "PASS"
+      }
+    ],
+    "single_shader_regression": "PASS",
+    "gameplay_started": false
+  },
+  "native_build": {
+    "baseline_sha256": "385efc127c6e651af36ce8c4c2e558f5898bd779b7a2a5c0856cefb628923bb5",
+    "candidate_sha256": "fc04683eee1b65813f99011f0ac8560b8fa8f8f852b2be78e22cfb325a5fbebf",
+    "candidate_bytes": 512413184,
+    "recompiled_objects": [
+      "obj-win/runtime/src/nvn/nvn_shader_compile.o",
+      "obj-win/runtime/src/nvn/nvn_shader_warmup.o"
+    ],
+    "original_objects_unchanged": true,
+    "link_objects": 741,
+    "gameplay_started": false
+  },
+  "scope": [
+    "Fresh isolated fixture caches; no user cache writes",
+    "No game assets, shader outputs or keys in this report",
+    "Memory sampled at 100 ms, not a guaranteed absolute peak",
+    "Mixed benchmark excludes input capture; native mode includes scan/capture/translation/validation",
+    "Full-game coverage, GPU pipeline timing and gameplay FPS not measured",
+    "Initial batching-only prototype did not consistently improve native-mode time; final startup capture avoids per-input physical-disk flushes"
+  ]
+}

@@ -1,0 +1,44 @@
+{
+  "version": "1.0.3",
+  "date": "2026-12-04",
+  "native_build": {
+    "candidate_sha256": "477503c7fc5309fbe88adaf36f2372f1625f3be953ae8578ef862b57f42c783d",
+    "candidate_bytes": 512434688,
+    "changed_from_previous_candidate": [
+      "runtime/src/platform_win.o"
+    ],
+    "retained_shader_objects": 3,
+    "original_objects_unchanged": true,
+    "link_objects": 741,
+    "gameplay_started": false,
+    "installed": false,
+    "pushed": false
+  },
+  "checks": {
+    "production_cursor_helper": "PASS",
+    "full_windows_platform_compile_and_link": "PASS",
+    "git_diff_check": "PASS"
+  },
+  "coverage": [
+    "client-area screen coordinates",
+    "negative monitor origins",
+    "move and resize",
+    "persistent F1 versus temporary right-button capture",
+    "focus loss",
+    "minimize",
+    "invalid geometry",
+    "Win32 failure releases confinement",
+    "release ownership"
+  ],
+  "interactive_fast_flick_gameplay_tested": false,
+  "real_desktop_cursor_modified_by_tests": false,
+  "pushed": false,
+  "published": false,
+  "archive": {
+    "path": "D:\\nintendo\\sp2-mouse-lock-20261204\\release-ready\\sp2recomp-v1.0.3-Windows-x64.zip",
+    "sha256": "d681cabf5ea80d7065fe5ab26d5425239aec6a3d26dabddfba68d613d9ec60ca",
+    "files": 41,
+    "crc_and_file_hashes": "PASS",
+    "player_data_included": false
+  }
+}

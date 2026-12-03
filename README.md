@@ -5,7 +5,7 @@
 <a href="https://recomplauncher.com/game/sp2recomp"><picture><source media="(prefers-color-scheme: dark)" srcset="https://recomplauncher.com/assets/press/launcher/badge-light.svg"><img alt="Get it on RecompLauncher" src="https://recomplauncher.com/assets/press/launcher/badge-dark.svg" height="48"></picture></a>
 
 A native **Splatoon 2** recompilation for Windows x64, using an NVN-on-Vulkan
-renderer. The v1.0.2 PC release targets your own **USA game v5.5.2** copy, with
+renderer. The v1.0.3 PC release targets your own **USA game v5.5.2** copy, with
 optional Octo Expansion support.
 
 ## Status
@@ -16,7 +16,7 @@ and crash-free play in every stage are not established.
 
 ## Play
 
-1. Download the [v1.0.2 Windows x64 release](https://github.com/bangmcpe3321/sp2recomp/releases/tag/v1.0.2) and unzip it.
+1. Download the [v1.0.3 Windows x64 release](https://github.com/bangmcpe3321/sp2recomp/releases/tag/v1.0.3) and unzip it.
 2. In RecompLauncher, use **Developer → Add a build**, select the folder containing
    `recomplauncher.json`, then **Set Up** your own USA v5.5.2 NUP or merged folder.
    Encrypted base XCI/NSP files need the v5.5.2 update and your console's keys;

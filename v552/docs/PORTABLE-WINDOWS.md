@@ -1,6 +1,6 @@
-# Splatoon 2 Recompiled v1.0.2 — Windows x64
+# Splatoon 2 Recompiled v1.0.3 — Windows x64
 
-This PC release v1.0.2 requires USA game v5.5.2. It remains experimental. Gameplay still has performance and
+This PC release v1.0.3 requires USA game v5.5.2. It remains experimental. Gameplay still has performance and
 rendering limitations; a steady 60 FPS is not established.
 
 ## Tested PC
@@ -93,7 +93,7 @@ module images. To change game/DLC selections, use **Set Up Again**.
 Play runs shader preparation first when needed, using a separate compiler-only
 process with a progress window. Gameplay starts after that process exits.
 Cancel or a fatal preparation error prevents game launch. Completed preparation
-is reused while the shader assets, compiler and cached outputs remain current;
+is reused through a quick completion record on ordinary Play;
 partial preparation keeps asynchronous first-use fallback and retries next time.
 Run **Prepare Shaders.cmd** in the release folder to prepare without gameplay.
 The ZIP includes this tool, not a prebuilt shader cache. Shader preparation
@@ -113,5 +113,51 @@ Windows build. Do not treat it as a native Linux release.
 ## Status and source
 
 See [status and known issues](https://github.com/bangmcpe3321/sp2recomp/blob/main/docs/STATUS.md),
-[release notes](https://github.com/bangmcpe3321/sp2recomp/blob/main/docs/releases/v1.0.2.md)
+[release notes](https://github.com/bangmcpe3321/sp2recomp/blob/main/docs/releases/v1.0.3.md)
 and the [source repository](https://github.com/bangmcpe3321/sp2recomp).
+
+Shader preparation in v1.0.3 groups up to 16 stages per compiler process to
+reduce repeated compiler startup. Every stage is still validated separately.
+Existing valid shader caches remain usable. This improves preparation time;
+it does not establish higher gameplay FPS or remove GPU pipeline compilation.
+
+Temporary startup captures are closed before translation without forcing a
+physical-disk flush for each input. They can be regenerated from game assets;
+validation and atomic cache publication still apply. Runtime first-use captures
+keep their existing flush behavior.
+
+The launch progress window stays open while checking assets, preparing shaders,
+verifying the cache and waiting for the game window. It shows elapsed time and
+cache-file counts. Cancel stops startup; manual shader preparation never starts
+gameplay. A large cache on an HDD can still take time to check. The launcher
+uses a quick index record on normal Play; manual Verify / Repair performs the full file check.
+
+## Normal Play and manual Verify / Repair
+
+Normal portable Play checks a small completion record and the saved index's
+file stamp, rather than opening every shader file. An existing completed index
+is adopted once after a bounded structure check. The renderer retains its
+validation when shaders are loaded. Shader compatibility has its own identity,
+generated from shader-related source files when building the launcher. Replacing
+the game executable for mouse/input changes does not invalidate shaders.
+Known setup/content, shader/compiler or index changes trigger preparation again;
+shader/compiler changes preserve the old cache under `cache/shader-history`
+before preparing and validating compatible outputs. Canceled or partial
+preparation is not marked complete. Direct edits to individual game assets are
+not detected by this quick path: run manual verification after those edits.
+
+For a full check, close the game and run **Verify Repair.cmd** in the installed
+folder. RecompLauncher also offers **Open Verify / Repair** under Game Settings;
+this opens the maintenance folder containing the same shortcut. The supported
+launcher action API opens folders rather than executing arbitrary commands.
+
+Manual verification runs the shipped SPIR-V validator over cached shaders,
+preserves invalid entries under `recompdata/cache/shader-repair`, and rebuilds
+missing or damaged stages discoverable in game/DLC assets. It never starts the
+game. Cancel stops owned compiler work. Saves and game inputs are not changed.
+`Prepare Shaders.cmd` remains available for an explicit asset/precompile pass.
+
+The helper CLI is `--verify-shaders --data=<portable-data-folder>`. Normal Play
+does not perform the full integrity scan. See the
+[manual verification record](https://github.com/bangmcpe3321/sp2recomp/blob/main/docs/releases/v1.0.3-manual-verify.json)
+for test scope. Cold HDD launch time and gameplay FPS have not been measured.

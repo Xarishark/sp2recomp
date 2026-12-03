@@ -213,24 +213,46 @@ namespace Sp2Recomp.Launcher {
                 Console.SetError(new StreamWriter(Console.OpenStandardError(),new UTF8Encoding(false)){AutoFlush=true});
                 var options=Parse(args);string data=Data(options);
                 if(args[0]=="--prepare")return Prepare(options,data);
+                if(args[0]=="--integration-check") {
+                    if(!Valid(data,State(data)))throw new IOException("Set Up is required. Choose the USA v5.5.2 game files in RecompLauncher.");
+                    StartInfo(options,data); // retain saved input/settings validation
+                    Console.WriteLine("Prepared content verified; data, logs, caches and saves stay under "+data);return 0;
+                }
+                using(var launch=new LaunchProgress(data,args[0]=="--verify-shaders")) {
+                launch.Update("Checking game files","Checking your prepared copy and saved settings...");
                 if(!Valid(data,State(data)))throw new IOException("Set Up is required. Choose the USA v5.5.2 game files in RecompLauncher.");
                 Directory.CreateDirectory(Path.Combine(data,"logs"));Directory.CreateDirectory(Path.Combine(data,"cache"));Directory.CreateDirectory(Path.Combine(data,"saves"));
                 var info=StartInfo(options,data);
-                if(args[0]=="--integration-check"){Console.WriteLine("Prepared content verified; data, logs, caches and saves stay under "+data);return 0;}
+                launch.Token.ThrowIfCancellationRequested();
                 Development.RequireMemory(Development.AvailableMemory());
                 using(var gate=new System.Threading.Mutex(false,Game.LockName(data)+".portable")) {
                 bool owns;try{owns=gate.WaitOne(0);}catch(System.Threading.AbandonedMutexException){owns=true;}
                 if(!owns)throw new IOException("The game or Set Up is already running for this data folder.");
                 try {
-                int prepared=PortablePreparation.Ensure(info,ManifestPath,s=>Console.WriteLine(s));
-                if(args[0]=="--compile-shaders-only")return prepared;
+                bool verify=args[0]=="--verify-shaders";
+                int prepared=PortablePreparation.Ensure(info,ManifestPath,s=>Console.WriteLine(s),launch,args[0]=="--compile-shaders-only"||verify,verify);
+                if(args[0]=="--compile-shaders-only"||verify)return prepared;
+                launch.Token.ThrowIfCancellationRequested();
+                launch.Update("Starting the game","Waiting for the game window to open...");
                 using(var process=Process.Start(info)) {
                     process.OutputDataReceived+=delegate(object s,DataReceivedEventArgs e){if(e.Data!=null)Console.WriteLine(e.Data);};
                     process.ErrorDataReceived+=delegate(object s,DataReceivedEventArgs e){if(e.Data!=null)Console.Error.WriteLine(e.Data);};
-                    process.BeginOutputReadLine();process.BeginErrorReadLine();process.WaitForExit();return process.ExitCode;
+                    process.BeginOutputReadLine();process.BeginErrorReadLine();bool opened=false;
+                    while(!process.WaitForExit(100)) {
+                        process.Refresh();
+                        if(!opened&&process.MainWindowHandle!=IntPtr.Zero){launch.Ready();opened=true;}
+                        if(!opened&&launch.Token.IsCancellationRequested) {
+                            bool requested=process.CloseMainWindow();
+                            if(!requested||!process.WaitForExit(2000))try{process.Kill();}catch(InvalidOperationException){}
+                            process.WaitForExit();launch.Token.ThrowIfCancellationRequested();
+                        }
+                    }
+                    process.WaitForExit();return process.ExitCode;
                 }}finally{gate.ReleaseMutex();}
                 }
-            }catch(Exception e){Console.Error.WriteLine(HactoolImport.Redact(e.Message));return 1;}
+                }
+            }catch(System.OperationCanceledException){Console.Error.WriteLine("Launch canceled. The game was not started or was closed during startup.");return 1;}
+            catch(Exception e){Console.Error.WriteLine(HactoolImport.Redact(e.Message));return 1;}
         }
     }
     // RecompLauncher edits human-readable key names. The runtime takes Windows

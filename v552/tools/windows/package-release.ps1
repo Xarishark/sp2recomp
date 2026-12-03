@@ -28,6 +28,9 @@ try {
     Copy-Item -LiteralPath (Join-Path $project 'docs/PORTABLE-WINDOWS.md') -Destination (Join-Path $folder 'README.md')
     Copy-Item -LiteralPath (Join-Path $project 'docs/RECOMPLAUNCHER.md') -Destination $folder
     Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'Prepare Shaders.cmd') -Destination $folder
+    Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'Verify Repair.cmd') -Destination $folder
+    New-Item -ItemType Directory -Path (Join-Path $folder 'maintenance') | Out-Null
+    foreach($file in @('Verify Repair.cmd','README.txt')){Copy-Item -LiteralPath (Join-Path $PSScriptRoot ('maintenance/'+$file)) -Destination (Join-Path $folder 'maintenance')}
     Copy-Item -LiteralPath (Join-Path $project 'CHANGELOG.md') -Destination $folder
     Copy-Item -LiteralPath (Join-Path $project 'tools/windows/launcher/LICENSE') -Destination (Join-Path $folder 'launcher-LICENSE.txt')
     Copy-Item -LiteralPath (Join-Path $project 'LICENSE-Wonder-MIT') -Destination (Join-Path $folder 'runtime-LICENSE.txt')

@@ -6,6 +6,10 @@
 #include <cwchar>
 #include <exception>
 #include <memory>
+#include <chrono>
+#include <cstdio>
+#include <filesystem>
+#include <thread>
 #ifdef _WIN32
 #define NOMINMAX
 #include <windows.h>
@@ -38,6 +42,36 @@ std::wstring wide(const std::string& s) {
     MultiByteToWideChar(CP_UTF8, MB_ERR_INVALID_CHARS, s.data(), int(s.size()), out.data(), size);
     return out;
 }
+// The portable helper owns the one launch window across scan, compilation,
+// cache indexing and game startup. This mode supplies progress without opening
+// a second native dialog. A per-launch file carries cancellation back to us.
+ShaderPreparationResult streamed_preparation() {
+    ShaderWarmupProgress final;
+    auto result=ShaderPreparationResult::Fatal;
+    bool cancelled=false;
+    const char* cancel=std::getenv("NX_SHADER_PREPARATION_CANCEL");
+    try {
+        ShaderWarmup warmup;
+        for(;;) {
+            std::error_code ec;
+            if(!cancelled&&cancel&&*cancel&&std::filesystem::exists(std::filesystem::u8path(cancel),ec)){warmup.cancel();cancelled=true;}
+            final=warmup.progress();
+            auto status=final.status;
+            for(auto& c:status)if(c=='\r'||c=='\n'||c=='\t')c=' ';
+            std::printf("SP2_SHADER_PROGRESS\t%llu\t%llu\t%llu\t%llu\t%llu\t%llu\t%llu\t%u\t%u\t%u\t%s\n",
+                (unsigned long long)final.scanned,(unsigned long long)final.files,(unsigned long long)final.unique,
+                (unsigned long long)final.cached,(unsigned long long)final.built,(unsigned long long)final.failed,
+                (unsigned long long)final.asset_errors,final.active,final.workers,final.queued,status.c_str());
+            std::fflush(stdout);
+            if(final.finished){result=cancelled?ShaderPreparationResult::Cancelled:final.fatal_error?ShaderPreparationResult::Fatal:final.failed||final.asset_errors?ShaderPreparationResult::Partial:ShaderPreparationResult::Complete;break;}
+            std::this_thread::sleep_for(std::chrono::milliseconds(200));
+        }
+    }catch(const std::exception& e){log("shader warmup: startup error: %s",e.what());}
+    log("shader preparation: %llu unique, %llu cached, %llu built, %llu failed, %llu asset errors; result %d (0 complete, 1 fatal, 2 partial, 3 cancelled)",
+        (unsigned long long)final.unique,(unsigned long long)final.cached,(unsigned long long)final.built,
+        (unsigned long long)final.failed,(unsigned long long)final.asset_errors,int(result));
+    return result;
+}
 }
 #endif
 
@@ -46,6 +80,8 @@ ShaderPreparationResult prepare_shader_warmup() {
     // warm-up/headless environment switch was inherited. Normal boot never calls
     // this entry point; its background first-use compiler remains unchanged.
 #ifdef _WIN32
+    if(const char* progress=std::getenv("NX_SHADER_PREPARATION_PROGRESS");progress&&std::strcmp(progress,"1")==0)
+        return streamed_preparation();
     const auto instance = GetModuleHandleW(nullptr);
     const wchar_t* name = L"Sp2DevelopmentShaderWarmup";
     WNDCLASSEXW wc{sizeof(wc)};

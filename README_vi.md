@@ -5,7 +5,7 @@
 <a href="https://recomplauncher.com/game/sp2recomp"><picture><source media="(prefers-color-scheme: dark)" srcset="https://recomplauncher.com/assets/press/launcher/badge-light.svg"><img alt="Get it on RecompLauncher" src="https://recomplauncher.com/assets/press/launcher/badge-dark.svg" height="48"></picture></a>
 
 Bản **Splatoon 2** được biên dịch lại để chạy trực tiếp trên Windows x64,
-dùng renderer NVN trên Vulkan. Bản phát hành PC **v1.0.2** sử dụng bản game
+dùng renderer NVN trên Vulkan. Bản phát hành PC **v1.0.3** sử dụng bản game
 **USA v5.5.2** của bạn, có hỗ trợ nhập Octo Expansion tùy chọn.
 
 ## Tình trạng
@@ -15,7 +15,7 @@ chưa xác nhận 60 FPS ổn định hoặc không crash trong mọi màn chơi
 
 ## Chơi game
 
-1. Tải và giải nén [bản Windows x64 v1.0.2](https://github.com/bangmcpe3321/sp2recomp/releases/tag/v1.0.2).
+1. Tải và giải nén [bản Windows x64 v1.0.3](https://github.com/bangmcpe3321/sp2recomp/releases/tag/v1.0.3).
 2. Trong RecompLauncher, chọn **Developer → Add a build**, mở thư mục có
    `recomplauncher.json`, rồi chọn **Set Up** với NUP hoặc thư mục game USA v5.5.2.
    XCI/NSP game gốc đã mã hóa cần update v5.5.2 và khóa từ máy Switch của bạn.

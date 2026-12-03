@@ -1,5 +1,34 @@
 # Changes
 
+## 1.0.3 — 2026-12-04
+
+- Track shader compatibility separately from the native executable. Input/window
+  updates retain the completion record; shader/compiler changes preserve the old
+  cache and prepare compatible stages. Normal Play never checks each shader.
+
+- Confine the cursor to the game client area while mouse lock is active, so fast
+  flicks cannot escape between recenter messages. Release on unlock/focus loss,
+  minimize, window move/resize operations and exit; refresh bounds after resize.
+
+- Use a quick completion record on repeat Play instead of checking every shader
+  file. Keep on-use renderer validation and reprepare after known install changes.
+- Add manual Verify / Repair: validate cached SPIR-V, preserve damaged entries
+  in quarantine, rebuild missing stages and exit without starting gameplay.
+- Ship `Verify Repair.cmd` and expose its maintenance folder in RecompLauncher.
+
+- Keep one launch window visible through asset checks, shader preparation,
+  cache verification and the appearance of the game window. Show elapsed time,
+  checked-file counts and cancellation throughout startup.
+- Reduce repeated filesystem queries during cache verification while retaining
+  SPIR-V header, size, timestamp, metadata and linked-path checks.
+
+- Batch up to 16 shader stages per startup translator process, with a 16 MiB
+  input bound, individual validation/publication and individual failure retries.
+- Avoid redundant input copies on supported filesystems. Keep the runtime
+  first-use compiler, cancellation and memory guards in place.
+- A mixed 192-stage compiler benchmark averaged 3.27x faster with identical
+  output. This does not claim a gameplay FPS gain or full-game timing.
+
 ## 1.0.2 — 2026-12-03
 
 - Restore the existing compiler-only shader preparation before RecompLauncher

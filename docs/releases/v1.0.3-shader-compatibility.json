@@ -1,0 +1,41 @@
+{
+  "date": "2026-12-04",
+  "version": "1.0.3",
+  "native_game_unchanged_from_mouse_fix": true,
+  "native_sha256": "477503c7fc5309fbe88adaf36f2372f1625f3be953ae8578ef862b57f42c783d",
+  "helper_sha256": "ad3cc1bfac5ca181f47122f90664e3d584eaa4fbe182dd19aa773e41bbb3bac1",
+  "checks": {
+    "startup_subprocess_checks": 70,
+    "cache_integrity_checks": 87,
+    "portable_input_checks": 59,
+    "ticket_import_checks": 28,
+    "source_identity_generation": "PASS: shader change invalidates, input-only and line endings do not",
+    "separate_and_original_launcher_build": "PASS",
+    "archive_crc_and_every_file_hash": "PASS"
+  },
+  "normal_play": "Small completion marker and index stamp; no per-shader file scan",
+  "identity": "Shader-related source hash embedded in the helper; compiler tool stamps and prepared content metadata tracked separately",
+  "incompatible_cache": "Preserved in cache/shader-history; fresh compatible output preparation with validation",
+  "manual_verify_repair": "Full validator and repair retained",
+  "migration": "Current installation migration requires exact match to the completed legacy asset/compiler fingerprint, with original records backed up",
+  "gameplay_started": false,
+  "interactive_gameplay_tested": false,
+  "pushed": false,
+  "published": false,
+  "archive": {
+    "path": "D:\\nintendo\\sp2-shader-identity-20261204\\release-ready\\sp2recomp-v1.0.3-Windows-x64.zip",
+    "sha256": "20a0c6251598b2401a0c5268145198385ccbf5968ce36f1506cddea6c7eaf573",
+    "files": 41,
+    "player_data_included": false
+  },
+  "installed_validation": {
+    "player_data_unchanged": true,
+    "completed_cache_migrated": true,
+    "legacy_content_and_compiler_fingerprint_match": true,
+    "individual_shader_files_opened": false,
+    "recorded_stages": 29804,
+    "quick_check_ms": 7,
+    "prepared_content_and_controls_check": "PASS",
+    "gameplay_started": false
+  }
+}
