@@ -1,6 +1,6 @@
-# Splatoon 2 Recompiled v1.0.1 — Windows x64
+# Splatoon 2 Recompiled v1.0.2 — Windows x64
 
-This PC release v1.0.1 requires USA game v5.5.2. It remains experimental. Gameplay still has performance and
+This PC release v1.0.2 requires USA game v5.5.2. It remains experimental. Gameplay still has performance and
 rendering limitations; a steady 60 FPS is not established.
 
 ## Tested PC
@@ -90,6 +90,15 @@ logs in `logs`, caches in `cache`, and your retained extraction in `game`.
 After setup the original copy and keys are not needed to play or rebuild the
 module images. To change game/DLC selections, use **Set Up Again**.
 
+Play runs shader preparation first when needed, using a separate compiler-only
+process with a progress window. Gameplay starts after that process exits.
+Cancel or a fatal preparation error prevents game launch. Completed preparation
+is reused while the shader assets, compiler and cached outputs remain current;
+partial preparation keeps asynchronous first-use fallback and retries next time.
+Run **Prepare Shaders.cmd** in the release folder to prepare without gameplay.
+The ZIP includes this tool, not a prebuilt shader cache. Shader preparation
+cannot cover every runtime shader or GPU-specific pipeline state.
+
 The separate `sp2recomp-RecompLauncher.exe` opens its own branded window without
 arguments. It keeps separate preferences under `recompdata/launcher` and does not
 replace or import settings from `sp2recomp-Launcher.exe`. Its builder is
@@ -104,5 +113,5 @@ Windows build. Do not treat it as a native Linux release.
 ## Status and source
 
 See [status and known issues](https://github.com/bangmcpe3321/sp2recomp/blob/main/docs/STATUS.md),
-[release notes](https://github.com/bangmcpe3321/sp2recomp/blob/main/docs/releases/v1.0.1.md)
+[release notes](https://github.com/bangmcpe3321/sp2recomp/blob/main/docs/releases/v1.0.2.md)
 and the [source repository](https://github.com/bangmcpe3321/sp2recomp).

@@ -1,4 +1,4 @@
-# RecompLauncher integration — PC v1.0.1 Hotfix
+# RecompLauncher integration — PC v1.0.2
 
 This package targets **Windows x64 and USA game v5.5.2**. Its manifest follows
 the upstream [integration guide](https://github.com/elripalda/RecompLauncher/blob/main/docs/ADD-SUPPORT.md)
@@ -63,6 +63,20 @@ Dynamic resolution and ultrawide default off. The launch path retains a 10 GiB
 private-memory guard and 2 GiB minimum free-system-memory floor. It does not add
 a timed shutdown or automatic game input.
 
+## Shader preparation before Play
+
+The portable `--play` path runs `sp2-v552.exe --compile-shaders-only` before
+starting gameplay when preparation is missing or stale. Both phases use the same
+portable asset root, compiler tools and `recompdata/cache/spirv` cache. The helper
+waits for the precompiler to exit. Cancel/fatal errors prevent gameplay; partial
+results retain asynchronous first-use fallback and retry on the next launch.
+Successful preparation records validated cache entries against shader assets,
+compiler files and runtime/module identity. Current preparation is reused.
+
+`Prepare Shaders.cmd` calls the helper's `--compile-shaders-only` mode with the
+same portable settings, without starting gameplay. Preparation has its own
+`recompdata/logs/shader-preparation.log`; gameplay retains `game.log`.
+
 ## Validation and limits
 
 Fifty-nine portable input checks cover migration, changed/cleared bindings,
@@ -71,6 +85,9 @@ Twenty-eight ticket/import checks cover ticket layouts and malformed input,
 base/update/DLC extraction, exact rights matching, explicit-key fallback,
 personalized tickets, conflicting tickets and log redaction. Run them with
 `tools/tests/windows/test-ticket-import.ps1 -Launcher <built-helper.exe>`.
+Thirty-four subprocess checks exercise the actual portable CLI with a synthetic
+native child, proving precompile-before-game ordering, cache reuse/invalidation,
+manual preparation, cancellation/fatal errors and partial-result retry.
 Synthetic NUP setup, retained rebuild and invalid-input recovery are checked on
 the packaged executable. Both the beta.70 and current official schemas are used.
 The installed app accepted the setup manifest and displayed the binding editor;
@@ -83,4 +100,4 @@ both module images passed verification and setup reached `Ready to play`.
 Live gameplay, non-Windows platforms and online behavior were not rerun.
 Existing gameplay limitations remain:
 see [current status](https://github.com/bangmcpe3321/sp2recomp/blob/main/docs/STATUS.md)
-and [release validation](https://github.com/bangmcpe3321/sp2recomp/blob/main/docs/releases/v1.0.1-validation.json).
+and [release validation](https://github.com/bangmcpe3321/sp2recomp/blob/main/docs/releases/v1.0.2-validation.json).

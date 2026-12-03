@@ -1,7 +1,7 @@
 # USA game v5.5.2 source
 
 This is the current Windows runtime/recompiler and release-tool snapshot. PC
-release **v1.0.1** uses USA game **v5.5.2**. Generated game code and player inputs
+release **v1.0.2** uses USA game **v5.5.2**. Generated game code and player inputs
 are excluded. Earlier game 1.0.0 sources/tools elsewhere in the repository are
 separate and are not selected by this package.
 
@@ -46,7 +46,7 @@ translator and third-party notices. These dependencies are not downloaded by
 the packager. For the argument list, run `Get-Help` on that script.
 
 It builds the separate launcher, stages only redistributable programs/notices,
-and writes `sp2recomp-v1.0.1-Windows-x64.zip` plus a SHA-256 file. It refuses an
+and writes `sp2recomp-v1.0.2-Windows-x64.zip` plus a SHA-256 file. It refuses an
 existing output directory and excludes game inputs and player data.
 
 ## Input regression checks

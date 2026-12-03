@@ -1,5 +1,13 @@
 # Changes
 
+## 1.0.2 — 2026-12-03
+
+- Restore the existing compiler-only shader preparation before RecompLauncher
+  starts the game. Wait for it to exit; cancel/failure prevents game launch.
+- Reuse completed preparation, invalidate it when shader assets/compiler or
+  cached output changes, and retain first-use fallback for partial preparation.
+- Include `Prepare Shaders.cmd` for preparation without starting gameplay.
+
 ## 1.0.1 Hotfix — 2026-12-03
 
 - Fix encrypted archive import stopping with a missing title-key error when the

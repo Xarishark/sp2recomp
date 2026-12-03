@@ -221,7 +221,10 @@ namespace Sp2Recomp.Launcher {
                 using(var gate=new System.Threading.Mutex(false,Game.LockName(data)+".portable")) {
                 bool owns;try{owns=gate.WaitOne(0);}catch(System.Threading.AbandonedMutexException){owns=true;}
                 if(!owns)throw new IOException("The game or Set Up is already running for this data folder.");
-                try {using(var process=Process.Start(info)) {
+                try {
+                int prepared=PortablePreparation.Ensure(info,ManifestPath,s=>Console.WriteLine(s));
+                if(args[0]=="--compile-shaders-only")return prepared;
+                using(var process=Process.Start(info)) {
                     process.OutputDataReceived+=delegate(object s,DataReceivedEventArgs e){if(e.Data!=null)Console.WriteLine(e.Data);};
                     process.ErrorDataReceived+=delegate(object s,DataReceivedEventArgs e){if(e.Data!=null)Console.Error.WriteLine(e.Data);};
                     process.BeginOutputReadLine();process.BeginErrorReadLine();process.WaitForExit();return process.ExitCode;

@@ -1,5 +1,13 @@
 # Changes
 
+## 1.0.2 — 2026-12-03
+
+- Run the existing shader precompiler first on RecompLauncher Play, then start
+  gameplay after it exits. Cancellation/failure does not start the game.
+- Persist completed preparation against assets/compiler and cache entries;
+  partial preparation retains asynchronous first-use fallback and retries.
+- Include a separate `Prepare Shaders.cmd` shortcut. The game binary is unchanged.
+
 ## 1.0.1 Hotfix — 2026-12-03
 
 - Read common tickets bundled in base, update and DLC archives during import.

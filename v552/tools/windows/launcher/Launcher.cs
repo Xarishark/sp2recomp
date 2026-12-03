@@ -461,7 +461,7 @@ namespace Sp2Recomp.Launcher {
         public static readonly string Self = typeof(Program).Assembly.Location;
         [STAThread]
         public static int Main(string[] args) {
-            if (args.Length > 0 && (args[0] == "--prepare" || args[0] == "--play" || args[0] == "--integration-check")) return RecompLauncher.Run(args);
+            if (args.Length > 0 && (args[0] == "--prepare" || args[0] == "--play" || args[0] == "--integration-check" || args[0] == "--compile-shaders-only")) return RecompLauncher.Run(args);
             if (args.Length == 2 && args[0] == "--render-preview") { new LauncherWindow(true).RenderPreview(args[1]); return 0; }
             if (args.Length == 3 && args[0] == "--run-session") return Game.RunSession(args[1], args[2]);
             if (args.Length == 3 && args[0] == "--self-test") return LauncherTests.Run(args[1], args[2]);

@@ -1,6 +1,6 @@
-# Status — sp2recomp v1.0.1 Hotfix
+# Status — sp2recomp v1.0.2
 
-Updated 2026-12-03. **v1.0.1 is the PC release number; the supported game is USA
+Updated 2026-12-03. **v1.0.2 is the PC release number; the supported game is USA
 v5.5.2.** Earlier USA game 1.0.0 investigations are archived separately.
 
 ## Verified for this release
@@ -15,6 +15,10 @@ v5.5.2.** Earlier USA game 1.0.0 investigations are archived separately.
   environment. Interactive rebinding was not counted as a completed UI test.
 - Synthetic NUP setup, keyless import, repeated setup, retained-data rebuild and
   invalid-input recovery passed without starting the game.
+- Play runs shader preparation first when needed. 34 subprocess checks verify
+  ordering, cache reuse/invalidation, manual mode, cancellation and partial/fatal
+  results. A real two-archive sample built and validated 282 shaders; its second
+  compile-only run reused the completed cache. Full-game coverage is not claimed.
 - 28 synthetic ticket/import checks pass. A real USA base XCI, v5.5.2 update
   NSP and both DLC NSPs imported using bundled common tickets. Both modules
   passed verification and setup reached Ready to play without launching the game.
@@ -24,7 +28,7 @@ v5.5.2.** Earlier USA game 1.0.0 investigations are archived separately.
   `385efc127c6e651af36ce8c4c2e558f5898bd779b7a2a5c0856cefb628923bb5`.
   Release preparation does not change that game binary or launch it.
 
-See the [v1.0.1 validation record](releases/v1.0.1-validation.json) for final package
+See the [v1.0.2 validation record](releases/v1.0.2-validation.json) for final package
 hashes and the [integration report](../v552/docs/RECOMPLAUNCHER.md) for scope.
 
 ## Gameplay and remaining limitations
@@ -61,4 +65,4 @@ Beta.70 still requires selecting `title.keys` for encrypted archives. A bundled
 common ticket can supply a matching entry missing from that file; personalized
 tickets still need an exported matching entry. Older manually imported entries
 with blank release tags can fail to retain setup completion; the affected local
-entry was repaired separately. See [hotfix notes](releases/v1.0.1.md).
+entry was repaired separately. See [hotfix notes](releases/v1.0.2.md).
