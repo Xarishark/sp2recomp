@@ -1,5 +1,15 @@
 # Changes
 
+## 1.0.1 Hotfix — 2026-12-03
+
+- Read common tickets bundled in base, update and DLC archives during import.
+  Use explicit `title.keys` entries as overrides and retain them as the fallback
+  for personalized tickets or archives without a usable ticket. Keep key values
+  out of extraction logs and leave shared key files unchanged.
+- Verify import with a USA base XCI, the v5.5.2 update and both DLC archives;
+  document the RecompLauncher beta.70 key-file requirement and imported-entry
+  release-version issue. The native game executable is unchanged.
+
 ## 1.0 — 2026-12-03
 
 - Package the USA game v5.5.2 port for Windows x64 with a separate RecompLauncher

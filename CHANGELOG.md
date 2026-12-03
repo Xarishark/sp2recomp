@@ -1,5 +1,16 @@
 # Changes
 
+## 1.0.1 Hotfix — 2026-12-03
+
+- Fix encrypted archive import stopping with a missing title-key error when the
+  selected archive already includes a matching common ticket. Covers game,
+  update and DLC imports; explicit `title.keys` entries remain the fallback.
+- Check ticket structure, exact rights matching, personalized-ticket errors and
+  key redaction. Verify full USA base XCI + v5.5.2 update + both DLC import.
+- Document beta.70 setup requirements and recovery for imported library entries
+  with a blank release version. The native game binary and gameplay defaults
+  are unchanged.
+
 ## 1.0 — 2026-12-03
 
 - Package the USA game v5.5.2 port for Windows x64 with a separate RecompLauncher

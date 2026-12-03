@@ -1,0 +1,60 @@
+{
+  "release": "v1.0.1",
+  "date": "2026-12-03",
+  "game_version": "USA 5.5.2",
+  "platform": "Windows x64",
+  "asset": "sp2recomp-v1.0.1-Windows-x64.zip",
+  "asset_sha256": "1a94de0481aeb77a114bdaf5ee8b63054bb31d2dbb9a5d6add5f40f0e6de3fc2",
+  "asset_size_bytes": 182091670,
+  "archive_files": 37,
+  "launcher_product_version": "1.0.1",
+  "launcher_file_version": "1.0.1.0",
+  "launcher_sha256": "53f2ad007ab0c118d5bd76147304ec0738d366196c0ab1230999cf653316340c",
+  "game_sha256": "385efc127c6e651af36ce8c4c2e558f5898bd779b7a2a5c0856cefb628923bb5",
+  "manifest_sha256": "32dd8c41757a3daa62a152cf4264e8a9c7991caa5114795c0f16f896eaac832f",
+  "checks": {
+    "published_beta70_schema": "PASS",
+    "current_schema": "PASS",
+    "portable_input_checks": 59,
+    "ticket_import_checks": 28,
+    "real_common_ticket_import": "PASS (same importer source before version metadata bump)",
+    "actual_fixture_child_environment": "PASS",
+    "synthetic_nup_setup": "PASS",
+    "retained_data_rebuild": "PASS",
+    "invalid_input_recovery": "PASS",
+    "source_python_syntax": "PASS",
+    "source_input_path_configuration": "PASS",
+    "zip_crc_and_file_hashes": "PASS",
+    "no_player_data_in_zip": "PASS"
+  },
+  "defaults": {
+    "dynamic_resolution": "OFF",
+    "ultrawide": "OFF",
+    "private_memory_guard_gib": 10,
+    "minimum_free_system_memory_gib": 2
+  },
+  "not_retested": [
+    "live gameplay",
+    "interactive input rebinding in the launcher UI",
+    "full native game recompilation",
+    "Linux/Proton/Steam Deck/macOS",
+    "online and multiplayer"
+  ],
+  "game_launched_during_release_preparation": false,
+  "real_import": {
+    "base": "USA XCI",
+    "update": "USA 5.5.2 NSP",
+    "dlc_indices": [
+      100,
+      101
+    ],
+    "common_tickets_used": 3,
+    "module_verification": "PASS",
+    "prepared_installation": "PASS"
+  },
+  "setup_loop": {
+    "cause": "manually imported library entry had blank release tag",
+    "resolution": "local library metadata repaired and restarted; main Play button verified",
+    "library_repair_shipped": false
+  }
+}

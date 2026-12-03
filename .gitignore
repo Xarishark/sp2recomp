@@ -13,6 +13,7 @@ prod.keys
 title.keys
 console.keys
 *.keys
+*.tik
 
 # NSO/Ghidra analysis artifacts
 *.elf

@@ -1,6 +1,6 @@
-# Tình trạng — sp2recomp v1.0
+# Tình trạng — sp2recomp v1.0.1
 
-Cập nhật 03/12/2026. **v1.0 là số bản phát hành PC; game cần dùng là USA v5.5.2.**
+Cập nhật 03/12/2026. **v1.0.1 là số bản phát hành PC; game cần dùng là USA v5.5.2.**
 
 Manifest đã mở được luồng Game → Add-ons trong RecompLauncher beta.70. Có 20
 action bàn phím/chuột; cấu hình lưu tại `recompdata/controls.json` và được đọc khi
@@ -13,9 +13,10 @@ Dynamic resolution và ultrawide mặc định tắt. Guard vẫn là 10 GiB pri
 và tối thiểu 2 GiB RAM hệ thống trống. Chưa xác nhận 60 FPS ổn định, hết stutter
 hoặc mọi màn không crash. Lỗi mesh-pool và terrain Octo bị đục vẫn chưa giải quyết.
 Một lần thử Octo trước đây đạt 7,74 GiB private RAM; không coi đó là trần cho mọi
-màn. Chưa chạy lại đầy đủ import game/update/DLC mã hóa cho release này.
+màn. Bản hotfix đã kiểm tra import XCI USA + update v5.5.2 + cả hai DLC bằng ticket
+đi kèm; xác minh cả hai module đạt. Thêm 28 kiểm tra ticket/import offline đạt.
 
-Xem [tình trạng đầy đủ](STATUS.md), [xác minh release](releases/v1.0-validation.json)
+Xem [tình trạng đầy đủ](STATUS.md), [xác minh release](releases/v1.0.1-validation.json)
 và [lịch sử cũ](README-history_vi.md). Linux/Proton/Steam Deck/macOS và chơi mạng
 chưa được xác minh. Bản ZIP không chứa dữ liệu game đã trích xuất, khóa, save,
 cache, log hoặc cấu hình cá nhân.

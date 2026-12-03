@@ -28,6 +28,10 @@ namespace Sp2Recomp.Launcher {
         public ulong TitleId;
     }
     public sealed class ArchiveEntry { public string Name; public long Offset, Size; }
+    public sealed class TicketInfo {
+        public string RightsId, EncryptedTitleKey;
+        public bool Personalized;
+    }
     public sealed class HactoolImport {
         public const ulong ApplicationId = 0x01003BC0000A0000UL;
         readonly object gate = new object();
@@ -35,6 +39,8 @@ namespace Sp2Recomp.Launcher {
         volatile bool canceled;
         readonly Action<string> progress;
         readonly Dictionary<string,string> titleKeys = new Dictionary<string,string>(StringComparer.OrdinalIgnoreCase);
+        readonly Dictionary<string,string> ticketKeys = new Dictionary<string,string>(StringComparer.OrdinalIgnoreCase);
+        readonly HashSet<string> personalizedTickets = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         HactoolSettings options;
         string result, work;
         StreamWriter log;
@@ -143,7 +149,11 @@ namespace Sp2Recomp.Launcher {
         List<string> NcaArgs(NcaInfo nca, bool extract) {
             var args=Args("nca",extract);
             if(!string.IsNullOrEmpty(nca.RightsId)&&nca.RightsId.Trim('0').Length!=0) {
-                string key;if(!titleKeys.TryGetValue(nca.RightsId,out key))throw new IOException("A title key is missing for this content. Select a title.keys file containing the game's and DLC's keys.");
+                string key;
+                if(!titleKeys.TryGetValue(nca.RightsId,out key)&&!ticketKeys.TryGetValue(nca.RightsId,out key)) {
+                    if(personalizedTickets.Contains(nca.RightsId))throw new IOException("This content has a personalized ticket. Select title.keys exported from the console that owns it.");
+                    throw new IOException("No usable bundled ticket or matching title key was found for this content. Select title.keys containing the selected game's, update's and DLC's keys.");
+                }
                 args.Add("--titlekey="+key);
             }
             return args;
@@ -154,6 +164,45 @@ namespace Sp2Recomp.Launcher {
             var rights=Regex.Match(text,@"(?im)^\s*Rights ID\s*:\s*([0-9a-f]{32})");
             if(!title.Success||!type.Success)throw new IOException("Could not identify an NCA. Check the selected keys and hactool version.");
             return new NcaInfo{Path=path,TitleId=ulong.Parse(title.Groups[1].Value,NumberStyles.HexNumber,CultureInfo.InvariantCulture),ContentType=type.Groups[1].Value.Replace(" ",""),RightsId=rights.Success?rights.Groups[1].Value:""};
+        }
+        // Switch ticket signature types are little endian. Offsets below are
+        // relative to the body after the signature and its 0x40-byte alignment.
+        // Native hactool expects the encrypted common title key and decrypts it
+        // with prod.keys itself; passing a decrypted key here would decrypt twice.
+        public static TicketInfo ParseTicket(byte[] bytes) {
+            if(bytes==null||bytes.Length<4||bytes.Length>1024*1024)throw new IOException("Bundled ticket size is invalid.");
+            int body;
+            uint signature=(uint)bytes[0]|((uint)bytes[1]<<8)|((uint)bytes[2]<<16)|((uint)bytes[3]<<24);
+            switch(signature) {
+                case 0x10000:case 0x10003:body=0x240;break;
+                case 0x10001:case 0x10004:body=0x140;break;
+                case 0x10002:case 0x10005:body=0x80;break;
+                case 0x10006:body=0x40;break;
+                default:throw new IOException("Bundled ticket signature type is unsupported.");
+            }
+            if(bytes.Length<body+0x180)throw new IOException("Bundled ticket is truncated.");
+            if(bytes[body+0x140]!=2)throw new IOException("Bundled ticket is not a Switch ticket.");
+            int type=bytes[body+0x141];
+            if(type>1)throw new IOException("Bundled ticket title key type is unsupported.");
+            string rights=BitConverter.ToString(bytes,body+0x160,16).Replace("-","").ToLowerInvariant();
+            if(rights.Trim('0').Length==0)throw new IOException("Bundled ticket has no rights ID.");
+            return new TicketInfo {RightsId=rights,Personalized=type==1,
+                EncryptedTitleKey=type==0?BitConverter.ToString(bytes,body+0x40,16).Replace("-","").ToLowerInvariant():null};
+        }
+        void ReadTickets(string folder,IEnumerable<NcaInfo> content) {
+            var needed=new HashSet<string>(content.Where(n=>SameGame(n.TitleId)&&!string.IsNullOrEmpty(n.RightsId)).Select(n=>n.RightsId),StringComparer.OrdinalIgnoreCase);
+            int imported=0;
+            foreach(string path in Development.Files(folder).Where(p=>System.IO.Path.GetExtension(p).Equals(".tik",StringComparison.OrdinalIgnoreCase))) {
+                Check();if(new FileInfo(path).Length>1024*1024)throw new IOException("Bundled ticket size is invalid.");
+                byte[] bytes=File.ReadAllBytes(path);TicketInfo ticket;
+                try{ticket=ParseTicket(bytes);}finally{Array.Clear(bytes,0,bytes.Length);}
+                if(!needed.Contains(ticket.RightsId)||titleKeys.ContainsKey(ticket.RightsId))continue;
+                if(ticket.Personalized){personalizedTickets.Add(ticket.RightsId);continue;}
+                string previous;
+                if(ticketKeys.TryGetValue(ticket.RightsId,out previous)&&!previous.Equals(ticket.EncryptedTitleKey,StringComparison.OrdinalIgnoreCase))throw new IOException("Bundled tickets contain conflicting title keys for this content.");
+                ticketKeys[ticket.RightsId]=ticket.EncryptedTitleKey;imported++;
+            }
+            if(imported>0)Report("Using bundled content ticket(s).");
         }
         List<NcaInfo> ReadPackage(string input,string label) {
             input=System.IO.Path.GetFullPath(input);string extension=System.IO.Path.GetExtension(input).ToLowerInvariant();
@@ -178,6 +227,7 @@ namespace Sp2Recomp.Launcher {
                 result.Add(ParseInfo(file,Run(args,"Reading "+label+" content…")));
             }
             if(result.Count==0)throw new IOException("No NCA content was found in "+label+".");
+            if(extension!=".nca")ReadTickets(folder,result);
             return result;
         }
         static bool SameGame(ulong title) {return (title&~0x1fffUL)==ApplicationId;}
@@ -243,7 +293,7 @@ namespace Sp2Recomp.Launcher {
                 Development.Plain(full);foreach(string file in Development.Files(full)){};Directory.Delete(full,true);
                 File.Delete(System.IO.Path.Combine(result,"INCOMPLETE.txt"));
                 progress("Extraction complete: "+result);return result;
-            } finally { log=null;titleKeys.Clear(); }
+            } finally { log=null;titleKeys.Clear();ticketKeys.Clear();personalizedTickets.Clear(); }
         }
     }
 }

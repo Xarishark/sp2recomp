@@ -1,4 +1,4 @@
-# RecompLauncher integration — PC v1.0
+# RecompLauncher integration — PC v1.0.1 Hotfix
 
 This package targets **Windows x64 and USA game v5.5.2**. Its manifest follows
 the upstream [integration guide](https://github.com/elripalda/RecompLauncher/blob/main/docs/ADD-SUPPORT.md)
@@ -19,15 +19,24 @@ not download or install its Windows/.NET prerequisites.
 ## Inputs and published-app compatibility
 
 A v5.5.2 NUP or merged ExeFS/RomFS folder is keyless. Base XCI/NSP input takes the
-v5.5.2 update plus the player's keys. Two optional NSP inputs cover Octo Expansion
-and bonus Octo gear. The setup program checks the resulting module build/hash.
+v5.5.2 update plus the player's `prod.keys`. The importer reads matching common
+tickets bundled in NSP/XCI archives, including update and DLC tickets. Their
+encrypted title keys go directly to native hactool for decryption with the
+player's keys; they are not printed or added to the shared `title.keys` file.
+An explicit matching `title.keys` entry takes precedence and is required for
+personalized tickets or content without a usable bundled ticket. Two optional
+NSP inputs cover Octo Expansion and bonus Octo gear. Setup checks the resulting
+module build/hash.
 
 Beta.70 predates per-game key-file declarations and arbitrary input dependencies.
 Its compatibility manifest therefore uses `switch.prod-keys` / `switch.title-keys`
 without `formats` on those key rows, and makes the update row optional in the UI.
 Select that update for encrypted base input; leave it empty for NUP/folder input.
 The newer SDK reads these legacy key rows as per-game files. Beta.70 itself keeps
-shared key copies. No keys are supplied, fetched or imported by this project.
+shared key copies. Its schema requires a `title.keys` selection for encrypted
+input even when no matching entry is needed because the archive has a common
+ticket. Keep that file selected on beta.70. No keys are supplied or downloaded
+by this project; bundled tickets are read only from the player's selected files.
 
 ## Settings and input bindings
 
@@ -58,12 +67,20 @@ a timed shutdown or automatic game input.
 
 Fifty-nine portable input checks cover migration, changed/cleared bindings,
 separate data roots, invalid configuration and a real environment-capture child.
+Twenty-eight ticket/import checks cover ticket layouts and malformed input,
+base/update/DLC extraction, exact rights matching, explicit-key fallback,
+personalized tickets, conflicting tickets and log redaction. Run them with
+`tools/tests/windows/test-ticket-import.ps1 -Launcher <built-helper.exe>`.
 Synthetic NUP setup, retained rebuild and invalid-input recovery are checked on
 the packaged executable. Both the beta.70 and current official schemas are used.
 The installed app accepted the setup manifest and displayed the binding editor;
 interactive rebinding was not counted as a completed UI test.
 
-Full encrypted import, live gameplay, non-Windows platforms and online behavior
-were not rerun during release preparation. Existing gameplay limitations remain:
+Full encrypted import was not rerun during v1.0 release preparation. The
+subsequent ticket fix was checked with a USA base XCI, v5.5.2 update NSP, Octo
+Expansion and bonus gear NSPs: all three imports used bundled common tickets,
+both module images passed verification and setup reached `Ready to play`.
+Live gameplay, non-Windows platforms and online behavior were not rerun.
+Existing gameplay limitations remain:
 see [current status](https://github.com/bangmcpe3321/sp2recomp/blob/main/docs/STATUS.md)
-and [release validation](https://github.com/bangmcpe3321/sp2recomp/blob/main/docs/releases/v1.0-validation.json).
+and [release validation](https://github.com/bangmcpe3321/sp2recomp/blob/main/docs/releases/v1.0.1-validation.json).

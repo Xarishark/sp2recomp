@@ -1,6 +1,6 @@
-# Status — sp2recomp v1.0
+# Status — sp2recomp v1.0.1 Hotfix
 
-Updated 2026-12-03. **v1.0 is the PC release number; the supported game is USA
+Updated 2026-12-03. **v1.0.1 is the PC release number; the supported game is USA
 v5.5.2.** Earlier USA game 1.0.0 investigations are archived separately.
 
 ## Verified for this release
@@ -15,13 +15,16 @@ v5.5.2.** Earlier USA game 1.0.0 investigations are archived separately.
   environment. Interactive rebinding was not counted as a completed UI test.
 - Synthetic NUP setup, keyless import, repeated setup, retained-data rebuild and
   invalid-input recovery passed without starting the game.
+- 28 synthetic ticket/import checks pass. A real USA base XCI, v5.5.2 update
+  NSP and both DLC NSPs imported using bundled common tickets. Both modules
+  passed verification and setup reached Ready to play without launching the game.
 - Dynamic resolution and ultrawide default off. The RecompLauncher path retains
   a 10 GiB private-memory guard and a 2 GiB free-system-memory floor.
 - The reused game executable matches the isolated v5.5.2 build by SHA-256:
   `385efc127c6e651af36ce8c4c2e558f5898bd779b7a2a5c0856cefb628923bb5`.
   Release preparation does not change that game binary or launch it.
 
-See the [v1.0 validation record](releases/v1.0-validation.json) for final package
+See the [v1.0.1 validation record](releases/v1.0.1-validation.json) for final package
 hashes and the [integration report](../v552/docs/RECOMPLAUNCHER.md) for scope.
 
 ## Gameplay and remaining limitations
@@ -34,8 +37,6 @@ hashes and the [integration report](../v552/docs/RECOMPLAUNCHER.md) for scope.
 - The mesh-pool crash is a separate unresolved issue. More host RAM does not
   establish a fix for that fault.
 - Opaque terrain in the reveal-the-path Octo stage remains a rendering issue.
-- Full encrypted base/update/DLC import was not repeated as part of this release
-  preparation. Existing hactool integration remains, with user-supplied keys.
 - Linux, Proton, Steam Deck, macOS and online/multiplayer behavior are unverified.
 
 ## Setup notes
@@ -55,3 +56,9 @@ AppData preferences are not automatically copied into this edition.
 - [Archived English README, status and technical research](README-history.md)
 - [Archived Vietnamese README](README-history_vi.md)
 - [Older reverse-engineering status](../doc/STATUS.md)
+
+Beta.70 still requires selecting `title.keys` for encrypted archives. A bundled
+common ticket can supply a matching entry missing from that file; personalized
+tickets still need an exported matching entry. Older manually imported entries
+with blank release tags can fail to retain setup completion; the affected local
+entry was repaired separately. See [hotfix notes](releases/v1.0.1.md).

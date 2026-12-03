@@ -1,6 +1,6 @@
-# Splatoon 2 Recompiled v1.0 — Windows x64
+# Splatoon 2 Recompiled v1.0.1 — Windows x64
 
-This PC release v1.0 requires USA game v5.5.2. It remains experimental. Gameplay still has performance and
+This PC release v1.0.1 requires USA game v5.5.2. It remains experimental. Gameplay still has performance and
 rendering limitations; a steady 60 FPS is not established.
 
 ## Tested PC
@@ -65,6 +65,10 @@ report an error instead of silently resetting the player's file.
    merged folder containing `exefs/main`, `exefs/sdk` and `romfs`, or your base
    `.xci`/`.nsp` plus the v5.5.2 update `.nsp`.
 3. For encrypted archives, pick your console's `prod.keys` and `title.keys`.
+   Bundled common tickets are read automatically, so `title.keys` does not need
+   an entry for content with a matching common ticket. RecompLauncher beta.70
+   still requires that file to be selected. Personalized tickets and archives
+   without usable tickets need a matching exported `title.keys` entry.
    A NUP or extracted folder needs no keys. Optional encrypted DLC needs keys
    even when the game itself is a NUP. No keys or game content are supplied.
 4. Press **Set Up**, then **Play**. Optional DLC included in a NUP is imported too.
@@ -100,5 +104,5 @@ Windows build. Do not treat it as a native Linux release.
 ## Status and source
 
 See [status and known issues](https://github.com/bangmcpe3321/sp2recomp/blob/main/docs/STATUS.md),
-[release notes](https://github.com/bangmcpe3321/sp2recomp/blob/main/docs/releases/v1.0.md)
+[release notes](https://github.com/bangmcpe3321/sp2recomp/blob/main/docs/releases/v1.0.1.md)
 and the [source repository](https://github.com/bangmcpe3321/sp2recomp).
